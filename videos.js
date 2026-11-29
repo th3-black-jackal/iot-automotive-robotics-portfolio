@@ -3,5 +3,7 @@
 // Example:
 // { title: "CAN Gateway Lab", project: "Automotive Security", description: "A short walkthrough of the virtual CAN setup.", source: "https://youtu.be/VIDEO_ID" }
 window.portfolioVideos = [
-  { title: "Convert Obsidian into a complete OSINT tool", project: "OSINT automation", description: "A demonstration for one of our solutions to convert Obsidian into our single analysis tool", source: "videos/ChatbotIntegration.mp4" }
+  { title: "Convert Obsidian into a complete OSINT tool", project: "OSINT automation", description: "A demonstration for one of our solutions to convert Obsidian into our single analysis tool", source: "videos/ChatbotIntegration.mp4" },
+  { title: "Integrating Blender with ICSim", project: "Automotive Cybersecurity virtual lab", description: "We have integrated Blender with a Virtual CAN bus on Linux with ICSim to simulate different attacks", source: "videos/BlenderIntegration.mp4"}
+
 ];
