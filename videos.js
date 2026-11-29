@@ -3,5 +3,5 @@
 // Example:
 // { title: "CAN Gateway Lab", project: "Automotive Security", description: "A short walkthrough of the virtual CAN setup.", source: "https://youtu.be/VIDEO_ID" }
 window.portfolioVideos = [
-  // Add video entries here.
+  "ChatbotIntegration.mp4"
 ];
