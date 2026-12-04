@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1019">
+<meta name="description" content="An interactive 3D map of a modern car's electronics: every ECU, sensor and network, and the external interfaces an attacker could reach.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vehicle E/E architecture explorer">
+<meta property="og:description" content="Hover any ECU, sensor or port in a 3D car to see what it does and which network it talks on.">
+<!-- Replace https://YOUR-SITE-URL with your published address (same as on index.html). -->
+<meta property="og:image" content="https://YOUR-SITE-URL/images/ee-explorer-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Vehicle E/E architecture explorer · Notes from my labs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1019'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='5' fill='none' stroke='%2354ddce'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='11' fill='%2354ddce' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1019;--bg2:#0d151f;--panel:#121d29;--ink:#e9f0f5;--ink2:#b4c2cd;--mute:#9aaab8;--line:#243442;--line2:#314656;--cyan:#54ddce;--sand:#f0cf9c;--sans:Manrope,system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--serif:'Instrument Serif',Georgia,serif;--can:#3b73c4;--lin:#e0a019;--fr:#2f9e57;--eth:#14a0a0;--conn:#8b55d6;--hw:#8a94a3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--sans);font-weight:600;letter-spacing:-.03em;margin:0;line-height:1.1;text-wrap:balance}
+h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--cyan)}
+a{color:inherit;text-decoration:none}
+.icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:1rem;top:-100px;z-index:50;background:var(--cyan);color:#07141a;padding:.7rem 1rem;font-weight:700}.skip:focus{top:1rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#viewer">Skip to the 3D explorer</a>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1480px;margin:0 auto;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line2);border-radius:999px;font-size:14px;font-weight:600;color:var(--ink2);transition:border-color .16s,color .16s}
+.back:hover{border-color:var(--cyan);color:var(--cyan)}
+.back:hover .icon{transform:translateX(-2px)}.back .icon{transition:transform .16s}
+.brand{display:flex;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.1em;color:var(--mute)}
+.mark{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--cyan);border-radius:8px;color:var(--cyan);font:500 11px var(--mono)}
+.eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:14px;font-weight:600;color:var(--sand)}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.7}
+.top{padding:34px max(4vw,16px) 22px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between;max-width:1480px;margin:0 auto}
+.top h1{font-size:clamp(32px,4.2vw,54px)}
+.top p.intro{margin:12px 0 0;color:var(--ink2);max-width:62ch;font-size:17px}
+.hint{font-size:14px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.hint li{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg2)}
+.hint .icon{width:16px;height:16px;color:var(--cyan)}
+.hint b{color:var(--ink);font-weight:600}
+</style>
+<nav class="bar" aria-label="Site">
+  <a class="back" href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Back to portfolio</a>
+  <a class="brand" href="index.html" aria-label="Notes from my labs, home"><span class="mark" aria-hidden="true">AI</span><span>notes from my labs</span></a>
+</nav>
+<header class="top">
+  <div>
+    <p class="eyebrow">Interactive lab · Automotive</p>
+    <h1>Vehicle E/E architecture <em>explorer</em></h1>
+    <p class="intro">Before you can secure a car, you need a map of it. Hover any ECU, sensor or port to see what it does, where it sits and which network it talks on.</p>
+  </div>
+  <ul class="hint" aria-label="Controls">
+    <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /> <path d="M16.472 7.528A5 10 0 1 0 13 21.798" /> <path d="M21.798 11A10 5 0 1 0 19 15.57" /></svg><span><b>Drag</b> to orbit</span></li>
+    <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /></svg><span><b>Scroll</b> to zoom</span></li>
+    <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 17v5" /> <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></svg><span><b>Click</b> to pin a card</span></li>
+  </ul>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:0 max(4vw,16px) 20px;max-width:1480px;margin:0 auto}
+.viewer{position:relative;height:clamp(440px,74vh,820px);border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(120% 90% at 50% 35%,#16222f 0%,#0a1019 70%)}
+.viewer canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.viewer canvas.hot{cursor:pointer}
+.status{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;color:var(--mute);font-size:15px;pointer-events:none}
+.status::before{content:"";width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--cyan);animation:spin .8s linear infinite}
+.status.err::before{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tip{position:absolute;left:0;top:0;width:min(320px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px 12px;box-shadow:0 18px 44px rgba(0,0,0,.45);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:3}
+.tip.on{opacity:1;transform:none}
+.tip.pinned{pointer-events:auto}
+.tip h3{font-size:21px;margin-bottom:6px;padding-right:26px}
+.tip .loc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sand);margin-bottom:8px}
+.tip .loc .icon{width:14px;height:14px}
+.tip p{margin:0 0 8px;font-size:15px;line-height:1.45}
+.tip ul{margin:0;padding-left:18px;font-size:14px;color:var(--mute)}
+.tip .x{position:absolute;top:6px;right:6px;width:36px;height:36px;display:none;place-items:center;color:var(--mute);border:0;border-radius:8px;background:transparent;cursor:pointer}
+.tip.pinned .x{display:grid}
+.tip .x:hover{background:var(--line);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12px/1.5 var(--mono);padding:2px 10px 2px 8px;border-radius:99px;color:var(--ink);white-space:nowrap;border:1px solid color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.legend{position:absolute;left:12px;bottom:12px;border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:7px 12px;border-radius:10px;backdrop-filter:blur(6px);max-width:calc(100% - 24px)}
+.legend i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+<main class="wrap">
+  <section class="viewer" id="viewer" aria-label="3D vehicle model">
+    <div class="status" id="status">Loading 3D model…</div>
+    <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+<style>
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;max-height:clamp(440px,74vh,820px)}
+aside h2{font-size:18px;margin-bottom:12px}
+aside h3{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:0;color:var(--sand);margin:14px 0 8px}
+aside h3 .icon{width:16px;height:16px}
+.pad{padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.nets{display:flex;flex-wrap:wrap;gap:6px}
+.net{min-height:40px;color:var(--ink2);border:1px solid var(--line);background:transparent;border-radius:99px;padding:4px 11px;cursor:pointer;font-size:14px;display:flex;align-items:center}
+.net[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.net:hover{border-color:var(--line2);color:var(--ink)}
+.entry{display:flex;flex-wrap:wrap;gap:6px}
+.entry button{min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 10px;border:1px dashed color-mix(in srgb,var(--sand) 45%,transparent);border-radius:99px;background:transparent;color:var(--ink2);font-size:13.5px;cursor:pointer;transition:border-color .16s,color .16s,background .16s}
+.entry button:hover,.entry button.act{border-style:solid;border-color:var(--sand);color:var(--ink);background:color-mix(in srgb,var(--sand) 10%,transparent)}
+.entry .icon{width:15px;height:15px;color:var(--sand)}
+.net small{color:var(--mute);margin-left:5px}
+.search{width:100%;margin-top:14px;color:var(--ink);min-height:42px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+.list{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}
+.list button{width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:9px 10px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:0 4px;align-items:baseline}
+.list button:hover,.list button.act{background:var(--bg)}
+.list .nm{font-weight:600;font-size:15px;color:var(--ink)}
+.list .sub{grid-column:2;font-size:13px;color:var(--mute)}
+.empty{padding:16px;color:var(--mute);font-size:14px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{max-height:none}.list{max-height:420px}}
+@media(max-width:600px){.viewer{height:62vh;min-height:380px}.legend{display:none}.tip{width:calc(100% - 24px)}}
+</style>
+  <aside>
+    <div class="pad">
+      <h2>Networks and components</h2>
+      <div class="nets" id="nets" aria-label="Show or hide a network"></div>
+      <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M12 8v4" /> <path d="M12 16h.01" /></svg>Ways in from outside</h3>
+      <div class="entry" id="entry" aria-label="External attack surface"></div>
+      <input class="search" id="q" type="search" placeholder="Search components" aria-label="Search components">
+    </div>
+    <ul class="list" id="list"></ul>
+  </aside>
+</main>
+
+<style>
+.foot{max-width:1480px;margin:0 auto;padding:4px max(4vw,16px) 36px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center}
+.foot p{margin:0;max-width:80ch}
+.foot a{color:var(--cyan);font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+</style>
+<footer class="foot"><p>Component positions show a typical modern sedan layout for illustration, not a specific vehicle. The car is built from simple shapes and can be swapped for a detailed glTF model.</p><a href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ---------- data ---------- */
+const BUS={
+  can:{n:'CAN FD',c:'#3b73c4'},
+  eth:{n:'Automotive Ethernet',c:'#14a0a0'},
+  fr:{n:'FlexRay',c:'#2f9e57'},
+  lin:{n:'LIN',c:'#e0a019'},
+  conn:{n:'Connectivity',c:'#8b55d6'},
+  hw:{n:'Hardwired',c:'#8a94a3'}
+};
+// x = length (+front), y = up, z = width (+ driver/left side)
+const ITEMS=[
+ {id:'gw',n:'Central gateway',t:'ecu',bus:['eth','can','fr','lin'],p:[[0.45,0.58,0]],loc:'Behind the centre console',
+  d:'Routes and filters messages between every in-vehicle network, isolates domains for cybersecurity and runs diagnostics and over-the-air updates.',
+  s:['Routing tables across CAN FD, FlexRay, LIN, Ethernet','Firewall and intrusion detection','UDS / DoIP diagnostics, OTA flashing']},
+ {id:'ecm',n:'Engine control module',t:'ecu',bus:['can'],hub:'gw',p:[[1.72,0.82,0.42]],loc:'Engine bay, near the intake',
+  d:'Controls fuel injection, ignition timing, throttle and emissions using inputs from dozens of engine sensors.',
+  s:['Engine speed and torque','Lambda (O₂) sensors','Throttle position']},
+ {id:'tcm',n:'Transmission control unit',t:'ecu',bus:['can'],hub:'gw',p:[[1.12,0.48,-0.12]],loc:'Mounted on the gearbox',
+  d:'Chooses shift points and controls clutch pressure, using torque requests and data shared by the engine ECU.',
+  s:['Selected gear','Turbine and output speed','Shift requests']},
+ {id:'abs',n:'ABS / ESC module',t:'ecu',bus:['fr','can'],hub:'gw',p:[[1.6,0.72,-0.55]],loc:'Engine bay, on the brake hydraulic unit',
+  d:'Modulates brake pressure at each wheel to prevent lock-up, and brakes individual wheels to keep the car stable in a skid.',
+  s:['Four wheel speeds','Yaw rate and lateral acceleration','Brake pressure']},
+ {id:'eps',n:'Electric power steering',t:'ecu',bus:['can'],hub:'gw',p:[[1.28,0.52,0.32]],loc:'On the steering rack',
+  d:'Electric motor assist for the steering, which also carries out lane-keeping and park-assist steering commands.',
+  s:['Steering angle','Driver hand torque','Assist torque request']},
+ {id:'chs',n:'Chassis / suspension controller',t:'ecu',bus:['fr'],hub:'gw',p:[[-1.05,0.48,-0.32]],loc:'Under the rear seat',
+  d:'Coordinates adaptive dampers and ride height. FlexRay gives it the deterministic timing that safety-critical chassis control loops need.',
+  s:['Damper currents','Body acceleration','Ride height']},
+ {id:'acu',n:'Airbag control unit',t:'ecu',bus:['can'],hub:'gw',p:[[0.0,0.45,0]],loc:'Centre tunnel, between the front seats',
+  d:'Detects a crash with its own accelerometers and satellite sensors, then fires airbags and belt pretensioners within milliseconds.',
+  s:['Crash pulse','Seat occupancy','Belt buckle status']},
+ {id:'bcm',n:'Body control module',t:'ecu',bus:['can','lin'],hub:'gw',p:[[0.85,0.55,0.62]],loc:'Driver-side footwell',
+  d:'The LIN master for comfort functions: lighting, locking, wipers, windows and mirrors, via the door, seat and lamp modules.',
+  s:['Lamp commands','Lock / unlock','Wiper and window state']},
+ {id:'adas',n:'ADAS domain controller',t:'ecu',bus:['eth','fr'],hub:'gw',p:[[-1.75,0.62,-0.4]],loc:'Trunk floor (sometimes behind the glovebox)',
+  d:'Fuses camera, radar and ultrasonic data to run adaptive cruise control, emergency braking, lane-keeping and automated parking.',
+  s:['Fused object lists','Planned trajectory','Brake and steering requests']},
+ {id:'radar',n:'Front long-range radar',t:'sensor',bus:['eth'],hub:'adas',p:[[2.36,0.55,0]],loc:'Behind the front grille emblem',
+  d:'77 GHz radar that measures distance and relative speed of vehicles ahead out to roughly 200 m, in rain, fog or darkness.',
+  s:['Target range','Relative velocity','Azimuth angle']},
+ {id:'fcam',n:'Front camera',t:'sensor',bus:['eth'],hub:'adas',p:[[0.32,1.3,0]],loc:'Windscreen, behind the rear-view mirror',
+  d:'Recognises lane markings, traffic signs, vehicles and pedestrians, and streams results over automotive Ethernet.',
+  s:['Lane geometry','Traffic sign recognition','Object classes']},
+ {id:'svc',n:'Surround-view cameras',t:'sensor',bus:['eth'],hub:'adas',p:[[2.38,0.68,0],[0.86,1.02,0.98],[0.86,1.02,-0.98],[-2.3,0.92,0]],loc:'Grille, both door mirrors, trunk lid',
+  d:'Four fisheye cameras stitched together into a 360° bird’s-eye view for parking and low-speed manoeuvring.',
+  s:['Video streams (100BASE-T1 / SerDes)','Camera calibration data']},
+ {id:'uss',n:'Ultrasonic park sensors',t:'sensor',bus:['hw'],hub:'adas',p:[[2.38,0.5,0.3],[2.38,0.5,-0.3],[2.28,0.5,0.72],[2.28,0.5,-0.72],[-2.38,0.52,0.3],[-2.38,0.52,-0.3],[-2.28,0.52,0.72],[-2.28,0.52,-0.72]],loc:'Front and rear bumpers',
+  d:'Short-range echo sensors, roughly 0.2 to 5 m, for park-distance warnings and automated parking.',
+  s:['Echo time-of-flight','Obstacle distance per sensor']},
+ {id:'wss',n:'Wheel speed sensors',t:'sensor',bus:['hw'],hub:'abs',p:[[1.45,0.34,0.66],[1.45,0.34,-0.66],[-1.45,0.34,0.66],[-1.45,0.34,-0.66]],loc:'At each wheel hub',
+  d:'Hall-effect sensors that count tone-ring teeth. Their signal feeds ABS, ESC, the speedometer and indirect tyre-pressure monitoring.',
+  s:['Wheel speed pulses','Direction of rotation']},
+ {id:'tpms',n:'Tyre pressure sensors',t:'rf',bus:['conn'],p:[[1.45,0.62,0.86],[1.45,0.62,-0.86],[-1.45,0.62,0.86],[-1.45,0.62,-0.86]],loc:'Inside each wheel, on the valve stem',
+  d:'Battery-powered sensors that radio tyre pressure and temperature on 315 / 433 MHz to a receiver in the body electronics.',
+  s:['Pressure','Temperature','Sensor ID and battery state']},
+ {id:'hu',n:'Infotainment head unit',t:'ecu',bus:['eth','conn'],hub:'gw',p:[[0.68,0.96,0]],loc:'Centre of the dashboard',
+  d:'Navigation, media and phone projection. Hosts the Bluetooth, Wi-Fi and USB links to the driver’s devices.',
+  s:['Audio and video streams','Navigation','Apple CarPlay / Android Auto']},
+ {id:'ic',n:'Instrument cluster',t:'ecu',bus:['eth','can'],hub:'gw',p:[[0.76,0.98,0.4]],loc:'Behind the steering wheel',
+  d:'Digital driver display for speed, warnings, gear and ADAS status.',
+  s:['Vehicle speed','Warning lamps','ADAS state']},
+ {id:'tcu',n:'Telematics control unit',t:'ecu',bus:['eth','conn'],hub:'gw',p:[[-0.55,1.28,0]],loc:'Roof liner, near the antenna',
+  d:'LTE / 5G modem with GNSS: emergency call (eCall), remote app services, over-the-air update downloads and V2X messaging.',
+  s:['Cellular data','GNSS position','eCall voice and data']},
+ {id:'ant',n:'Shark-fin antenna',t:'rf',bus:['conn'],hub:'tcu',p:[[-1.0,1.5,0]],loc:'Rear of the roof',
+  d:'Houses the cellular, GNSS and radio antennas, linked to the telematics unit by coax.',
+  s:['LTE / 5G','GNSS (GPS, Galileo)','AM / FM / DAB']},
+ {id:'conn',n:'Wi-Fi and Bluetooth module',t:'rf',bus:['conn'],hub:'hu',p:[[0.62,1.08,-0.22]],loc:'Inside the head unit housing',
+  d:'Wi-Fi hotspot, wireless CarPlay / Android Auto and Bluetooth hands-free, plus phone-as-key over Bluetooth LE.',
+  s:['Wi-Fi 2.4 / 5 GHz','Bluetooth Classic and LE','Phone-as-key']},
+ {id:'usb',n:'USB-C ports',t:'port',bus:['conn'],hub:'hu',p:[[0.32,0.62,0]],loc:'Centre console',
+  d:'Charging and wired phone projection; data lines run to the head unit.',
+  s:['USB 2.0 data','USB Power Delivery charging']},
+ {id:'key',n:'Keyless entry / immobiliser',t:'rf',bus:['conn'],hub:'bcm',p:[[-0.3,0.5,-0.25]],loc:'Under the rear seat, antennas in the doors',
+  d:'Low-frequency antennas find the key fob; a UHF receiver picks up its reply to unlock doors and authorise engine start.',
+  s:['125 kHz LF wake-up','315 / 433 MHz UHF reply','Immobiliser challenge']},
+ {id:'rls',n:'Rain / light sensor',t:'sensor',bus:['lin'],hub:'bcm',p:[[0.15,1.38,0.15]],loc:'Top of the windscreen',
+  d:'Optical sensor that switches on the wipers and headlamps automatically.',
+  s:['Rain intensity','Ambient light level']},
+ {id:'door',n:'Door control modules',t:'ecu',bus:['lin'],hub:'bcm',p:[[0.3,0.78,0.86],[0.3,0.78,-0.86],[-0.85,0.78,0.86],[-0.85,0.78,-0.86]],loc:'Inside each door',
+  d:'Drive the window lifts, mirror adjust and fold, door locks and switch lighting.',
+  s:['Window position','Mirror position','Lock state']},
+ {id:'seat',n:'Seat control module',t:'ecu',bus:['lin'],hub:'bcm',p:[[-0.1,0.42,0.42]],loc:'Under the driver seat',
+  d:'Memory positions, heating and ventilation for the driver seat.',
+  s:['Seat position','Heating level']},
+ {id:'hvac',n:'Climate control',t:'ecu',bus:['can','lin'],hub:'gw',p:[[0.95,0.75,-0.25]],loc:'Behind the dashboard',
+  d:'Runs the blower, LIN flap motors and compressor requests for automatic climate control.',
+  s:['Cabin temperature','Flap positions','Compressor request']},
+ {id:'ibs',n:'Intelligent battery sensor',t:'sensor',bus:['lin'],hub:'ecm',p:[[1.95,0.68,-0.42]],loc:'12 V battery negative terminal',
+  d:'Measures battery current, voltage and temperature so the engine ECU can manage charging and start-stop.',
+  s:['Battery current','State of charge','Temperature']},
+ {id:'hl',n:'Headlamp modules',t:'ecu',bus:['lin'],hub:'bcm',p:[[2.2,0.76,0.64],[2.2,0.76,-0.64]],loc:'Both headlamps',
+  d:'LED headlamp drivers that handle beam levelling, cornering light and glare-free high beam.',
+  s:['Beam pattern','Levelling angle','LED fault status']},
+ {id:'tl',n:'Rear lamp modules',t:'ecu',bus:['lin'],hub:'bcm',p:[[-2.3,0.88,0.64],[-2.3,0.88,-0.64]],loc:'Both tail lamps',
+  d:'Drive the brake, turn and tail lights, including animated sequences.',
+  s:['Brake light','Indicators','Lamp diagnostics']},
+ {id:'obd',n:'OBD-II port',t:'port',bus:['can','eth'],hub:'gw',p:[[0.7,0.52,0.48]],loc:'Under the dashboard, driver side',
+  d:'Standard diagnostic connector: CAN (ISO 15765) for scan tools and emissions checks, and DoIP over Ethernet for workshop flashing.',
+  s:['Diagnostic trouble codes','Live data PIDs','ECU flashing']}
+];
+const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const wireBus=i=>i.bus.find(b=>b!=='conn')||'conn';
+const on=Object.fromEntries(Object.keys(BUS).map(k=>[k,true]));
+
+/* ---------- side panel ---------- */
+const $=s=>document.querySelector(s);
+const chip=b=>`<span class="chip" style="--c:${BUS[b].c}">${BUS[b].n}</span>`;
+const ICON_PIN='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></svg>';
+const ICON_X='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg>';
+const ICON_AIM='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /> <line x1="22" x2="18" y1="12" y2="12" /> <line x1="6" x2="2" y1="12" y2="12" /> <line x1="12" x2="12" y1="6" y2="2" /> <line x1="12" x2="12" y1="22" y2="18" /></svg>';
+const ENTRY=[['obd','OBD-II'],['tcu','Telematics'],['conn','Wi-Fi / Bluetooth'],['key','Keyless entry'],['usb','USB-C'],['tpms','TPMS']];
+$('#entry').innerHTML=ENTRY.map(([id,l])=>`<button type="button" data-id="${id}">${ICON_AIM}${l}</button>`).join('');
+$('#legend').innerHTML=Object.values(BUS).map(b=>`<span><i style="background:${b.c}"></i>${b.n}</span>`).join('');
+$('#nets').innerHTML=Object.entries(BUS).map(([k,b])=>`<button class="net" data-b="${k}" aria-pressed="true"><span class="dot" style="background:${b.c}"></span>${b.n}<small>${ITEMS.filter(i=>i.bus.includes(k)).length}</small></button>`).join('');
+const visible=i=>i.bus.some(b=>on[b]);
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase();
+  const rows=ITEMS.filter(i=>visible(i)&&(!q||(i.n+' '+i.loc+' '+i.bus.map(b=>BUS[b].n).join(' ')).toLowerCase().includes(q)));
+  $('#list').innerHTML=rows.length?rows.map(i=>`<li><button data-id="${i.id}"><span class="dot" style="background:${BUS[i.bus[0]].c}"></span><span class="nm">${i.n}</span><span class="sub">${i.bus.map(b=>BUS[b].n).join(' · ')}${i.p.length>1?' · ×'+i.p.length:''}</span></button></li>`).join(''):'<li class="empty">No components match.</li>';
+}
+renderList();
+
+const tip=$('#tip');
+function fillTip(i){
+  tip.innerHTML=`<button class="x" type="button" aria-label="Close card">${ICON_X}</button><h3>${i.n}</h3><div class="chips">${i.bus.map(chip).join('')}</div><div class="loc">${ICON_PIN}${i.loc}${i.p.length>1?' · '+i.p.length+' units':''}</div><p>${i.d}</p><ul>${i.s.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+}
+
+if(!window.THREE||!THREE.OrbitControls){$('#status').textContent='The 3D library could not load. Check your connection and reload.';$('#status').classList.add('err');}
+else{
+/* ---------- scene ---------- */
+const view=$('#viewer');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+view.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(34,1,0.1,100);
+camera.position.set(5.6,3.3,5.4);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(0,0.7,0);controls.enableDamping=true;controls.minDistance=2.4;controls.maxDistance=13;controls.maxPolarAngle=Math.PI*0.52;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+controls.autoRotate=!reduce;controls.autoRotateSpeed=0.6;
+controls.addEventListener('start',()=>{controls.autoRotate=false;flight=null});
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(4,8,5);scene.add(sun);
+const grid=new THREE.GridHelper(12,24,0x54ddce,0x5b7186);grid.material.transparent=true;grid.material.opacity=0.16;scene.add(grid);
+
+/* Procedural "phantom" car. To use a real model, load a .glb with GLTFLoader,
+   give it a transparent material, and keep the ITEMS positions in the same frame. */
+const shellMat=new THREE.MeshStandardMaterial({color:0x9fb3c8,transparent:true,opacity:0.13,depthWrite:false,side:THREE.DoubleSide,roughness:0.35,metalness:0.2});
+const edgeMat=new THREE.LineBasicMaterial({color:0x6f8399,transparent:true,opacity:0.65});
+const ghostMat=new THREE.MeshStandardMaterial({color:0x8a9bb0,transparent:true,opacity:0.08,depthWrite:false});
+const ghostEdge=new THREE.LineBasicMaterial({color:0x7d8ea3,transparent:true,opacity:0.3});
+function add(geo,mat,em,pos,rot){const m=new THREE.Mesh(geo,mat);const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo,22),em);const g=new THREE.Group();g.add(m,e);if(pos)g.position.set(...pos);if(rot)g.rotation.set(...rot);scene.add(g);return g}
+
+const S=new THREE.Shape();
+S.moveTo(2.3,0.3);S.lineTo(2.38,0.55);
+S.quadraticCurveTo(2.38,0.78,2.1,0.82);
+S.quadraticCurveTo(1.4,0.9,0.95,0.97);
+S.quadraticCurveTo(0.45,1.3,0.05,1.41);
+S.quadraticCurveTo(-0.5,1.48,-1.1,1.41);
+S.quadraticCurveTo(-1.6,1.2,-1.95,1.02);
+S.lineTo(-2.28,0.98);
+S.quadraticCurveTo(-2.42,0.8,-2.38,0.55);
+S.lineTo(-2.3,0.3);S.lineTo(-1.9,0.3);
+S.absarc(-1.45,0.32,0.45,Math.PI,0,true);
+S.lineTo(1.0,0.3);
+S.absarc(1.45,0.32,0.45,Math.PI,0,true);
+S.lineTo(2.3,0.3);
+const body=new THREE.ExtrudeGeometry(S,{depth:1.6,bevelEnabled:true,bevelThickness:0.1,bevelSize:0.06,bevelSegments:3,curveSegments:28});
+body.translate(0,0,-0.8);
+{const a=body.attributes.position;for(let k=0;k<a.count;k++){const y=a.getY(k);if(y>0.95){const f=1-0.22*Math.min(1,(y-0.95)/0.5);a.setZ(k,a.getZ(k)*f)}}body.computeVertexNormals()}
+add(body,shellMat,edgeMat);
+const wheel=new THREE.CylinderGeometry(0.34,0.34,0.24,30);wheel.rotateX(Math.PI/2);
+const wheelMat=new THREE.MeshStandardMaterial({color:0x2a323c,transparent:true,opacity:0.35,depthWrite:false});
+[[1.45,0.78],[1.45,-0.78],[-1.45,0.78],[-1.45,-0.78]].forEach(([x,z])=>add(wheel,wheelMat,ghostEdge,[x,0.34,z]));
+const box=(w,h,d,p)=>add(new THREE.BoxGeometry(w,h,d),ghostMat,ghostEdge,p);
+box(0.55,0.34,0.62,[1.72,0.62,0.02]);        // engine
+box(0.5,0.08,0.5,[-0.05,0.5,0.4]);box(0.5,0.08,0.5,[-0.05,0.5,-0.4]); // front seat bases
+box(0.1,0.55,0.5,[-0.32,0.8,0.4]);box(0.1,0.55,0.5,[-0.32,0.8,-0.4]);
+box(0.5,0.1,1.3,[-1.0,0.5,0]);box(0.1,0.5,1.3,[-1.28,0.78,0]);         // rear bench
+box(0.3,0.2,0.3,[1.95,0.62,-0.42]);           // 12 V battery
+box(0.12,0.1,0.18,[0.86,1.02,0.98]);box(0.12,0.1,0.18,[0.86,1.02,-0.98]); // mirrors
+add(new THREE.TorusGeometry(0.17,0.02,8,28),ghostMat,ghostEdge,[0.62,0.92,0.4],[0,Math.PI/2,-0.4]);
+
+/* components */
+const geos={ecu:new THREE.BoxGeometry(0.17,0.06,0.13),sensor:new THREE.SphereGeometry(0.042,18,12),rf:new THREE.OctahedronGeometry(0.055),port:new THREE.BoxGeometry(0.09,0.05,0.09)};
+const hitGeo=new THREE.SphereGeometry(0.1,10,8);
+const hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+const hits=[];
+ITEMS.forEach(i=>{
+  const c=new THREE.Color(BUS[i.bus[0]].c);
+  i.mat=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0.35,transparent:true,opacity:1,roughness:0.4});
+  i.meshes=i.p.map((p,k)=>{const m=new THREE.Mesh(geos[i.t],i.mat);m.position.set(...p);scene.add(m);
+    const h=new THREE.Mesh(hitGeo,hitMat);h.position.set(...p);h.userData={id:i.id,k};scene.add(h);hits.push(h);return m});
+  i.wires=[];
+});
+/* harness: drop to the floor, run along it, rise to the hub */
+const wires=[];
+ITEMS.filter(i=>i.hub).forEach(i=>{
+  const h=byId[i.hub].p[0],b=wireBus(i);
+  const mat=new THREE.MeshBasicMaterial({color:BUS[b].c,transparent:true,opacity:0.8});
+  i.p.forEach(p=>{
+    const fy=0.4,pts=[new THREE.Vector3(...p),new THREE.Vector3(p[0],Math.min(p[1],fy+0.05),p[2]),new THREE.Vector3(p[0]*0.98,fy,p[2]*0.8),new THREE.Vector3(h[0]+(p[0]-h[0])*0.1,fy,h[2]),new THREE.Vector3(h[0],Math.min(h[1],fy+0.05),h[2]),new THREE.Vector3(...h)];
+    const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');
+    const m=new THREE.Mesh(new THREE.TubeGeometry(curve,48,0.007,5,false),mat.clone());
+    scene.add(m);const w={from:i.id,to:i.hub,bus:b,m};wires.push(w);i.wires.push(w);byId[i.hub].wires.push(w);
+  });
+});
+
+/* ---------- highlight & filters ---------- */
+let hot=null,pinned=null,anchor=null,flight=null;
+function apply(){
+  const rel=new Set();
+  if(hot){rel.add(hot);byId[hot].wires.forEach(w=>{rel.add(w.from);rel.add(w.to)})}
+  ITEMS.forEach(i=>{
+    const vis=visible(i);i.meshes.forEach(m=>{m.visible=vis;m.scale.setScalar(i.id===hot?1.7:1)});
+    i.mat.opacity=!hot||rel.has(i.id)?1:0.18;i.mat.emissiveIntensity=i.id===hot?0.9:0.35;
+  });
+  wires.forEach(w=>{w.m.visible=on[w.bus]&&visible(byId[w.from]);const mine=hot&&(w.from===hot||w.to===hot);w.m.material.opacity=!hot?0.75:mine?1:0.07;w.m.scale.setScalar(1)});
+  document.querySelectorAll('#list button,#entry button').forEach(b=>b.classList.toggle('act',b.dataset.id===hot));
+}
+function show(id,k,anc){
+  if(!id){hot=null;anchor=null;tip.classList.remove('on','pinned');renderer.domElement.classList.remove('hot');apply();return}
+  if(hot!==id)fillTip(byId[id]);
+  hot=id;anchor=anc||{id,k:k||0};tip.classList.add('on');renderer.domElement.classList.add('hot');apply();
+}
+tip.addEventListener('click',e=>{if(e.target.closest('.x')){pinned=null;show(null)}});
+$('#nets').addEventListener('click',e=>{const b=e.target.closest('.net');if(!b)return;on[b.dataset.b]=!on[b.dataset.b];b.setAttribute('aria-pressed',on[b.dataset.b]);
+  if(hot&&!visible(byId[hot])){pinned=null;show(null)}renderList();apply()});
+$('#q').addEventListener('input',renderList);
+$('#list').addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b&&!pinned)show(b.dataset.id)});
+$('#list').addEventListener('mouseleave',()=>{if(!pinned)show(null)});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pinned=b.dataset.id;show(pinned);tip.classList.add('pinned');flyTo(byId[pinned].p[0]);
+  if(matchMedia('(max-width:900px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+addEventListener('keydown',e=>{if(e.key==='Escape'){pinned=null;show(null)}});
+$('#entry').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
+  byId[id].bus.forEach(k=>{if(!on[k]){on[k]=true;const n=document.querySelector(`.net[data-b="${k}"]`);n&&n.setAttribute('aria-pressed','true')}});renderList();
+  pinned=id;show(id);tip.classList.add('pinned');flyTo(byId[id].p[0]);
+  if(matchMedia('(max-width:900px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+
+function flyTo(p){
+  controls.autoRotate=false;
+  const t=new THREE.Vector3(...p),dir=camera.position.clone().sub(controls.target).normalize();
+  flight={t0:performance.now(),ft:controls.target.clone(),fc:camera.position.clone(),tt:t,tc:t.clone().add(dir.multiplyScalar(3.4))};
+  if(reduce){controls.target.copy(flight.tt);camera.position.copy(flight.tc);flight=null}
+}
+
+/* ---------- pointer ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
+function pick(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+  const h=ray.intersectObjects(hits.filter(h=>visible(byId[h.userData.id])))[0];return h&&h.object.userData}
+const cv=renderer.domElement;
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||pinned||e.buttons)return;const r=cv.getBoundingClientRect(),h=pick(e);
+  if(h)show(h.id,h.k,{x:e.clientX-r.left,y:e.clientY-r.top});else if(hot)show(null)});
+cv.addEventListener('pointerleave',()=>{if(!pinned)show(null)});
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+cv.addEventListener('click',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const h=pick(e);
+  if(h){pinned=h.id;show(h.id,h.k);tip.classList.add('pinned')}else{pinned=null;show(null)}});
+
+/* ---------- loop ---------- */
+const v=new THREE.Vector3();
+function placeTip(){
+  if(!anchor||!tip.classList.contains('on'))return;
+  let x,y;const W=view.clientWidth,H=view.clientHeight;
+  if(anchor.x!=null){x=anchor.x;y=anchor.y}else{v.set(...byId[anchor.id].p[anchor.k]).project(camera);x=(v.x+1)/2*W;y=(1-v.y)/2*H}
+  const tw=tip.offsetWidth,th=tip.offsetHeight;
+  let lx=x+18,ly=y+18;if(lx+tw>W-12)lx=x-tw-18;if(lx<12)lx=12;if(ly+th>H-12)ly=y-th-18;if(ly<12)ly=12;
+  tip.style.left=lx+'px';tip.style.top=ly+'px';
+}
+function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+  camera.position.setLength(Math.max(camera.position.length(),w<600?9.5:0));camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(view);size();
+function tick(now){
+  if(flight){const k=Math.min(1,(now-flight.t0)/700),e=k<.5?2*k*k:1-(-2*k+2)**2/2;controls.target.lerpVectors(flight.ft,flight.tt,e);camera.position.lerpVectors(flight.fc,flight.tc,e);if(k===1)flight=null}
+  controls.update();
+  if(!reduce)ITEMS.forEach(i=>{if(i.t==='rf'&&i.id!==hot)i.meshes.forEach(m=>m.rotation.y=now/900)});
+  renderer.render(scene,camera);placeTip();
+  raf=running?requestAnimationFrame(tick):0;
+}
+/* Only render while the viewer is on screen and the tab is visible, to save battery and GPU. */
+let raf=0,running=true,inView=true;
+function setRunning(){const r=inView&&!document.hidden;if(r===running)return;running=r;if(r&&!raf)raf=requestAnimationFrame(tick)}
+new IntersectionObserver(([e])=>{inView=e.isIntersecting;setRunning()}).observe(view);
+document.addEventListener('visibilitychange',setRunning);
+apply();$('#status').remove();raf=requestAnimationFrame(tick);
+}
+}
+</script>
+</body>
+</html>
