@@ -12,9 +12,9 @@
   <!-- Link-preview cover (1200x630). Social sites need the FULL address of the image:
        replace https://YOUR-SITE-URL with the address where this site is published,
        e.g. https://th3-black-jackal.github.io if you host it on GitHub Pages. -->
-  <meta property="og:url" content="https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/">
+  <meta property="og:url" content="https://YOUR-SITE-URL/">
   <meta property="og:site_name" content="Notes from my labs">
-  <meta property="og:image" content="https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/og-cover.jpg">
+  <meta property="og:image" content="https://YOUR-SITE-URL/og-cover.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -56,6 +56,7 @@
   <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
   <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol>
   <symbol id="i-clapperboard" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956" /> <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> <path d="m6.18 5.276 3.1 3.899" /></symbol>
+  <symbol id="i-rotate-3d" viewBox="0 0 24 24"><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /> <path d="M16.472 7.528A5 10 0 1 0 13 21.798" /> <path d="M21.798 11A10 5 0 1 0 19 15.57" /></symbol>
 </svg>
 
   <a class="skip-link" href="#main">Skip to content</a>
@@ -165,6 +166,19 @@
         <div><p class="eyebrow">Things I’ve built</p><h2 id="work-title">Labs, prototypes, <em>and experiments.</em></h2></div>
         <p class="section-intro">Each one started as a question I couldn’t answer by reading. So I built something small enough to watch closely.</p>
       </div>
+      <a class="lab-feature reveal" href="ee-explorer.html">
+        <div class="lab-media">
+          <img src="images/ee-explorer-preview.jpg" alt="A see-through 3D car with its control units, sensors and colour-coded network wiring" width="1200" height="630" loading="lazy" decoding="async">
+          <span class="lab-badge"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-rotate-3d"/></svg>Interactive 3D</span>
+        </div>
+        <div class="lab-body">
+          <p class="lab-kicker"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-car-front"/></svg>Featured lab · Automotive</p>
+          <h3>Vehicle E/E architecture explorer</h3>
+          <p>A 3D map of a modern car’s electronics: 30 control units, sensors and ports, wired up by network. Hover anything to see what it does, or jump straight to the ways someone could get in from outside.</p>
+          <ul class="chips" aria-label="Stack"><li>Three.js</li><li>CAN FD · FlexRay · LIN</li><li>Automotive Ethernet</li></ul>
+          <span class="button primary lab-cta">Open the explorer <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+        </div>
+      </a>
       <ol class="work-list">
         <li class="work-item reveal">
           <div class="work-type"><span class="type-icon"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-activity"/></svg></span>IoT · observability</div>
