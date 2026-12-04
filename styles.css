@@ -357,6 +357,149 @@ footer .mark { width: 28px; height: 28px; }
 footer > a:last-child { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text-2); transition: color var(--fast) var(--ease); }
 footer > a:last-child:hover { color: var(--cyan); }
 
+/* ==========================================================================
+   Human touches: warmer type, softer shapes, a personal voice
+   ========================================================================== */
+:root {
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sand: #f0cf9c;
+  --radius: 14px;
+}
+
+/* Serif italic accents replace the all-cyan highlight words */
+h1 em, h2 em {
+  font-family: var(--serif); font-style: italic; font-weight: 400;
+  letter-spacing: -.01em; color: var(--cyan);
+}
+h1 {
+  font-size: clamp(2.7rem, 5.2vw, 4.6rem); line-height: 1.08; letter-spacing: -.045em;
+  max-width: 13.5em;
+}
+h1 em { font-size: 1.08em; }
+h2 em { font-size: 1.06em; }
+
+.eyebrow {
+  font: 600 14px/1.4 var(--sans); letter-spacing: 0; color: var(--sand);
+  display: flex; align-items: center; gap: 10px;
+}
+.eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; opacity: .7; }
+.card-index, .work-type { letter-spacing: .04em; }
+.status { letter-spacing: .02em; }
+
+/* Softer geometry */
+.button { border-radius: 999px; padding: 0 24px; }
+.hero-tags li, .chips li { border-radius: 999px; padding: 4px 11px; }
+.focus-card, .video-card, .video-empty { border-radius: var(--radius); }
+.site-nav .nav-cta, .menu-toggle { border-radius: 999px; }
+.mark { border-radius: 8px; }
+.node { border-radius: 999px; }
+
+/* Hero */
+.hero { padding-bottom: 96px; }
+.hello { font: 500 17px/1.4 var(--sans); color: var(--sand); margin: 0 0 18px; display: flex; align-items: center; gap: 10px; }
+.wave { display: inline-block; transform-origin: 70% 70%; animation: wave 2.8s ease-in-out 1s 2; }
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0); }
+  10%, 30% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
+}
+.hero-note {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0;
+  font-size: 15px; color: var(--muted);
+  padding: 8px 14px 8px 12px; border: 1px dashed var(--line-strong); border-radius: 999px;
+}
+.hero-note .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); animation: pulse 2.4s ease-in-out infinite; }
+.art-note {
+  position: absolute; right: -6px; bottom: 6px;
+  font: italic 400 22px/1.15 var(--serif); color: var(--sand); text-align: right;
+  transform: rotate(-4deg); opacity: .9;
+}
+
+/* How I work */
+.method { background: var(--bg); padding-top: 72px; padding-bottom: 72px; border-top: 1px solid var(--line); }
+.method-title { font: italic 400 clamp(1.8rem, 3vw, 2.4rem)/1.1 var(--serif); color: var(--sand); margin: 0 0 34px; }
+.method-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; counter-reset: none; }
+.method-steps li { display: flex; gap: 18px; align-items: flex-start; }
+.step-num {
+  flex: none; width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  font: italic 400 26px/1 var(--serif); color: var(--cyan);
+  border: 1px solid rgba(84, 221, 206, .45); background: rgba(84, 221, 206, .06);
+}
+.method-steps h3 { font-size: 18px; letter-spacing: -.02em; margin: 8px 0 6px; }
+.method-steps p { font-size: 15px; color: var(--muted); margin: 0; line-height: 1.65; }
+
+/* Now */
+.now-section { background: var(--bg); padding-top: 40px; padding-bottom: 40px; }
+.now-card {
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: start;
+  padding: 48px; border-radius: 22px;
+  border: 1px solid #3a3a2c;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(240, 207, 156, .08), transparent 55%),
+    linear-gradient(145deg, #141c24, #10171f);
+}
+.now-head h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; letter-spacing: -.04em; font-weight: 600; margin: 0; }
+.now-list li {
+  display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: baseline;
+  padding: 16px 0; border-bottom: 1px dashed var(--line-strong);
+  font-size: 16px; color: var(--text-2); line-height: 1.6;
+}
+.now-list li:first-child { padding-top: 4px; }
+.now-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.now-tag { font: 500 12px/1.4 var(--mono); color: var(--sand); letter-spacing: .04em; }
+
+/* About: portrait + copy */
+.about-panel { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: center; gap: 72px; }
+.portrait { margin: 0; position: relative; max-width: 320px; }
+.portrait img, .portrait-initials {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 32 / 38; object-fit: cover;
+  border-radius: 18px; border: 1px solid var(--line-strong);
+  transform: rotate(-2.5deg);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .35);
+}
+.portrait-initials {
+  font: italic 400 clamp(5rem, 10vw, 7.5rem)/1 var(--serif); color: var(--cyan);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(84, 221, 206, .18), transparent 55%),
+    radial-gradient(circle at 80% 85%, rgba(240, 207, 156, .14), transparent 50%),
+    #111b26;
+}
+.portrait figcaption {
+  position: absolute; right: -14px; bottom: -14px;
+  font: italic 400 20px/1 var(--serif); color: var(--on-accent);
+  background: var(--sand); padding: 9px 14px; border-radius: 999px; transform: rotate(3deg);
+}
+.about-copy h2 { font-size: clamp(2.2rem, 3.8vw, 3.4rem); line-height: 1.1; letter-spacing: -.045em; font-weight: 600; margin: 0 0 24px; }
+
+/* Contact & footer */
+.contact-section h2 { max-width: 14em; margin-left: auto; margin-right: auto; }
+.contact-section .eyebrow { justify-content: center; }
+.contact-section .eyebrow::before { display: none; }
+footer > span { font: italic 400 17px/1.4 var(--serif); letter-spacing: 0; color: var(--muted); }
+
+/* Human-touch responsive rules */
+@media (max-width: 1100px) {
+  .method-steps { grid-template-columns: 1fr; gap: 22px; max-width: 640px; }
+  .now-card { grid-template-columns: 1fr; gap: 28px; padding: 36px; }
+}
+@media (max-width: 900px) {
+  .about-panel { grid-template-columns: 1fr; }
+  .portrait { max-width: 260px; }
+}
+@media (max-width: 650px) {
+  h1 { font-size: clamp(2.3rem, 10.5vw, 3.4rem); }
+  .hello { font-size: 16px; }
+  .hero-note { font-size: 14px; border-radius: 14px; align-items: flex-start; }
+  .hero-note .dot { margin-top: 6px; flex: none; }
+  .art-note { font-size: 26px; right: 0; }
+  .now-card { padding: 26px 22px; border-radius: 18px; }
+  .now-list li { grid-template-columns: 1fr; gap: 4px; }
+  .portrait { max-width: 220px; }
+}
+
 /* ---------- Scroll reveal (only when JS is running and motion is allowed) ---------- */
 .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
 .js .reveal.is-visible { opacity: 1; transform: none; }
@@ -427,3 +570,6 @@ footer > a:last-child:hover { color: var(--cyan); }
   *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* Video labels in the same friendly voice as the rest */
+.video-project { text-transform: none; letter-spacing: .02em; color: var(--sand); font-size: 12px; }
