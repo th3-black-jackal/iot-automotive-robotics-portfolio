@@ -4,8 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1019">
-  <meta name="description" content="Portfolio in IoT, automotive, embedded, and robotics security.">
-  <title>Systems Security</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Portfolio in IoT, automotive, embedded, and robotics security: hands-on labs, prototypes, and practical research.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Systems Security — IoT, Automotive & Robotics">
+  <meta property="og:description" content="Hands-on labs, prototypes, and practical research across connected devices, vehicles, and robots.">
+  <title>Systems Security — IoT, Automotive & Robotics</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a1019'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%2354ddce'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='11' fill='%2354ddce' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,63 +18,154 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar">
-    <a class="wordmark" href="#top" aria-label="Home"><span class="mark">AI</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#work">Work</a><a href="#videos">Videos</a><a href="#focus">Focus</a><a href="#about">About</a>
-      <a class="nav-cta" href="https://github.com/th3-black-jackal">GitHub profile</a>
+
+  <header class="topbar" id="topbar">
+    <a class="wordmark" href="#top" aria-label="Back to top"><span class="mark" aria-hidden="true">AI</span><span class="wordmark-text">SYSTEMS SECURITY</span></a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteNav">
+      <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+      <span class="menu-label">Menu</span>
+    </button>
+    <nav id="siteNav" class="site-nav" aria-label="Main navigation">
+      <a href="#focus">Focus</a>
+      <a href="#work">Work</a>
+      <a href="#videos">Videos</a>
+      <a href="#about">About</a>
+      <a class="nav-cta" href="https://github.com/th3-black-jackal" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
+
   <main id="main">
     <section class="hero" id="top">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="pulse"></span> EMBEDDED SYSTEMS · SECURITY RESEARCH</p>
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> EMBEDDED SYSTEMS · SECURITY RESEARCH</p>
         <h1>Securing the systems<br>that <span>move the world.</span></h1>
         <p class="lead">I explore security across connected devices, vehicles, and robots—through hands-on labs, prototypes, and practical research.</p>
-        <div class="hero-actions"><a class="button primary" href="#work">Explore selected work</a><a class="button secondary" href="https://github.com/th3-black-jackal">View GitHub</a></div>
-        <div class="hero-tags"><span>IoT & embedded</span><span>Automotive</span><span>Robotics</span></div>
+        <div class="hero-actions">
+          <a class="button primary" href="#work">Explore selected work</a>
+          <a class="button secondary" href="#videos">Watch demos</a>
+        </div>
+        <ul class="hero-tags" aria-label="Focus areas">
+          <li>IoT &amp; embedded</li><li>Automotive</li><li>Robotics</li>
+        </ul>
       </div>
-      <div class="hero-art" aria-label="Abstract connected systems illustration">
-        <div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="orb orb-one"></div><div class="orb orb-two"></div>
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
         <div class="core"><span>SYS</span><strong>SEC</strong><small>FIELD NOTES / 01</small></div>
-        <div class="node node-a"><i></i> DEVICE</div><div class="node node-b"><i></i> VEHICLE</div><div class="node node-c"><i></i> ROBOT</div>
+        <div class="node node-a"><i></i> DEVICE</div>
+        <div class="node node-b"><i></i> VEHICLE</div>
+        <div class="node node-c"><i></i> ROBOT</div>
         <div class="art-caption">SYSTEMS VIEW // 30° 03′ N</div>
       </div>
+
       <div class="hero-bottom"><span>INDEPENDENT SECURITY WORK</span><span>CAIRO, EGYPT <b>·</b> OPEN TO GLOBAL COLLABORATION</span></div>
     </section>
 
-    <section class="focus-section section-pad" id="focus">
-      <div class="section-heading"><div><p class="eyebrow">AREAS OF INTEREST</p><h2>One discipline.<br><span>Three frontiers.</span></h2></div><p class="section-intro">My work sits where software meets physical systems. I build controlled environments to understand how those systems behave—and where they can fail.</p></div>
+    <section class="focus-section section-pad" id="focus" aria-labelledby="focus-title">
+      <div class="section-heading reveal">
+        <div><p class="eyebrow">AREAS OF INTEREST</p><h2 id="focus-title">One discipline.<br><span>Three frontiers.</span></h2></div>
+        <p class="section-intro">My work sits where software meets physical systems. I build controlled environments to understand how those systems behave—and where they can fail.</p>
+      </div>
       <div class="focus-grid">
-        <article class="focus-card"><div class="card-index">01 / CONNECTED DEVICES</div><div class="line-icon icon-iot"><span></span><span></span><span></span><span></span><b></b></div><h3>IoT & Embedded</h3><p>Firmware, embedded Linux, device communications, OTA workflows, and runtime monitoring for resource-constrained systems.</p><div class="chips"><span>Buildroot</span><span>MQTT</span><span>ARM</span></div></article>
-        <article class="focus-card"><div class="card-index">02 / MOBILITY SYSTEMS</div><div class="line-icon icon-auto"><span></span><span></span><b></b></div><h3>Automotive</h3><p>CAN and gateway labs, automotive threat modeling, and secure update research for connected vehicle ecosystems.</p><div class="chips"><span>CAN</span><span>ICS / TARA</span><span>OTA</span></div></article>
-        <article class="focus-card"><div class="card-index">03 / AUTONOMOUS MACHINES</div><div class="line-icon icon-robot"><span></span><span></span><span></span><b></b></div><h3>Robotics</h3><p>Simulation-led security exploration across ROS 2, robot middleware, control paths, and sensor integrity.</p><div class="chips"><span>ROS 2</span><span>MuJoCo</span><span>Simulation</span></div></article>
+        <article class="focus-card reveal">
+          <div class="card-index">01 / CONNECTED DEVICES</div>
+          <div class="line-icon icon-iot" aria-hidden="true"><span></span><span></span><span></span><span></span><b></b></div>
+          <h3>IoT &amp; Embedded</h3>
+          <p>Firmware, embedded Linux, device communications, OTA workflows, and runtime monitoring for resource-constrained systems.</p>
+          <ul class="chips" aria-label="Tools"><li>Buildroot</li><li>MQTT</li><li>ARM</li></ul>
+        </article>
+        <article class="focus-card reveal">
+          <div class="card-index">02 / MOBILITY SYSTEMS</div>
+          <div class="line-icon icon-auto" aria-hidden="true"><span></span><span></span><b></b></div>
+          <h3>Automotive</h3>
+          <p>CAN and gateway labs, automotive threat modeling, and secure update research for connected vehicle ecosystems.</p>
+          <ul class="chips" aria-label="Tools"><li>CAN</li><li>ICS / TARA</li><li>OTA</li></ul>
+        </article>
+        <article class="focus-card reveal">
+          <div class="card-index">03 / AUTONOMOUS MACHINES</div>
+          <div class="line-icon icon-robot" aria-hidden="true"><span></span><span></span><span></span><b></b></div>
+          <h3>Robotics</h3>
+          <p>Simulation-led security exploration across ROS 2, robot middleware, control paths, and sensor integrity.</p>
+          <ul class="chips" aria-label="Tools"><li>ROS 2</li><li>MuJoCo</li><li>Simulation</li></ul>
+        </article>
       </div>
     </section>
 
-    <section class="work-section section-pad" id="work">
-      <div class="section-heading"><div><p class="eyebrow">SELECTED WORK</p><h2>Built to <span>investigate.</span></h2></div><p class="section-intro">A selection of lab environments and research prototypes. Each project is designed to make a technical question observable and repeatable.</p></div>
-      <div class="work-list">
-        <article class="work-item"><div class="work-type">IOT / OBSERVABILITY</div><div class="work-body"><h3>Connected Device Monitor</h3><p>A live IoT uptime dashboard built around device heartbeats, sensor readings, MQTT, and WebSocket updates.</p><div class="chips"><span>Django</span><span>Vue 3</span><span>MQTT</span></div></div><div class="work-meta"><span class="status"><i></i> PROTOTYPE</span><span>01</span></div></article>
-        <article class="work-item"><div class="work-type">AUTOMOTIVE / CAN</div><div class="work-body"><h3>Virtual CAN Gateway Lab</h3><p>An ICSim and vcan-based environment with a UDP bridge for exploring message flow and gateway behavior.</p><div class="chips"><span>ICSim</span><span>SocketCAN</span><span>Python / C++</span></div></div><div class="work-meta"><span class="status"><i></i> LAB</span><span>02</span></div></article>
-        <article class="work-item"><div class="work-type">ROBOTICS / ROS 2</div><div class="work-body"><h3>Humanoid Simulation Security</h3><p>A Unitree G1 simulation setup for studying robot control, ROS 2 communication, and security testing in a controlled environment.</p><div class="chips"><span>ROS 2</span><span>MuJoCo</span><span>Ubuntu</span></div></div><div class="work-meta"><span class="status status-research"><i></i> IN PROGRESS</span><span>03</span></div></article>
-        <article class="work-item"><div class="work-type">EMBEDDED / EXPLOITATION</div><div class="work-body"><h3>ARM Embedded Linux Lab</h3><p>A custom Buildroot image for Raspberry Pi, set up to practice debugging and exploit development on an embedded target.</p><div class="chips"><span>Buildroot</span><span>ARM</span><span>GDB</span></div></div><div class="work-meta"><span class="status"><i></i> LAB</span><span>04</span></div></article>
-        <article class="work-item"><div class="work-type">FIRMWARE / OTA</div><div class="work-body"><h3>Protected OTA Update Prototype</h3><p>A device-to-server update workflow using MQTT over TLS, compression, and authenticated encryption; related steganography work is under research.</p><div class="chips"><span>C</span><span>MQTT / TLS</span><span>AES-GCM</span></div></div><div class="work-meta"><span class="status status-research"><i></i> RESEARCH</span><span>05</span></div></article>
+    <section class="work-section section-pad" id="work" aria-labelledby="work-title">
+      <div class="section-heading reveal">
+        <div><p class="eyebrow">SELECTED WORK</p><h2 id="work-title">Built to <span>investigate.</span></h2></div>
+        <p class="section-intro">A selection of lab environments and research prototypes. Each project is designed to make a technical question observable and repeatable.</p>
+      </div>
+      <ol class="work-list">
+        <li class="work-item reveal">
+          <div class="work-type">IOT / OBSERVABILITY</div>
+          <div class="work-body"><h3>Connected Device Monitor</h3><p>A live IoT uptime dashboard built around device heartbeats, sensor readings, MQTT, and WebSocket updates.</p><ul class="chips" aria-label="Stack"><li>Django</li><li>Vue 3</li><li>MQTT</li></ul></div>
+          <div class="work-meta"><span class="status"><i aria-hidden="true"></i> PROTOTYPE</span><span class="work-num" aria-hidden="true">01</span></div>
+        </li>
+        <li class="work-item reveal">
+          <div class="work-type">AUTOMOTIVE / CAN</div>
+          <div class="work-body"><h3>Virtual CAN Gateway Lab</h3><p>An ICSim and vcan-based environment with a UDP bridge for exploring message flow and gateway behavior.</p><ul class="chips" aria-label="Stack"><li>ICSim</li><li>SocketCAN</li><li>Python / C++</li></ul></div>
+          <div class="work-meta"><span class="status"><i aria-hidden="true"></i> LAB</span><span class="work-num" aria-hidden="true">02</span></div>
+        </li>
+        <li class="work-item reveal">
+          <div class="work-type">ROBOTICS / ROS 2</div>
+          <div class="work-body"><h3>Humanoid Simulation Security</h3><p>A Unitree G1 simulation setup for studying robot control, ROS 2 communication, and security testing in a controlled environment.</p><ul class="chips" aria-label="Stack"><li>ROS 2</li><li>MuJoCo</li><li>Ubuntu</li></ul></div>
+          <div class="work-meta"><span class="status status-research"><i aria-hidden="true"></i> IN PROGRESS</span><span class="work-num" aria-hidden="true">03</span></div>
+        </li>
+        <li class="work-item reveal">
+          <div class="work-type">EMBEDDED / EXPLOITATION</div>
+          <div class="work-body"><h3>ARM Embedded Linux Lab</h3><p>A custom Buildroot image for Raspberry Pi, set up to practice debugging and exploit development on an embedded target.</p><ul class="chips" aria-label="Stack"><li>Buildroot</li><li>ARM</li><li>GDB</li></ul></div>
+          <div class="work-meta"><span class="status"><i aria-hidden="true"></i> LAB</span><span class="work-num" aria-hidden="true">04</span></div>
+        </li>
+        <li class="work-item reveal">
+          <div class="work-type">FIRMWARE / OTA</div>
+          <div class="work-body"><h3>Protected OTA Update Prototype</h3><p>A device-to-server update workflow using MQTT over TLS, compression, and authenticated encryption; related steganography work is under research.</p><ul class="chips" aria-label="Stack"><li>C</li><li>MQTT / TLS</li><li>AES-GCM</li></ul></div>
+          <div class="work-meta"><span class="status status-research"><i aria-hidden="true"></i> RESEARCH</span><span class="work-num" aria-hidden="true">05</span></div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="videos-section section-pad" id="videos" aria-labelledby="videos-title">
+      <div class="section-heading reveal">
+        <div><p class="eyebrow">VIDEO DEMONSTRATIONS</p><h2 id="videos-title">See the work <span>in motion.</span></h2></div>
+        <p class="section-intro">Short recorded walkthroughs of the labs and tools above—setup, behavior under test, and what the results show.</p>
+      </div>
+      <div class="video-grid" id="videoGrid"></div>
+      <p class="video-empty" id="videoEmpty">Video demonstrations are coming soon.</p>
+    </section>
+
+    <section class="about-section section-pad" id="about" aria-labelledby="about-title">
+      <div class="about-panel reveal">
+        <div class="about-label"><p class="eyebrow">THE PERSON BEHIND THE LABS</p><h2 id="about-title">Curiosity, with<br><span>a systems view.</span></h2></div>
+        <div class="about-copy">
+          <p>I’m a software engineer moving deeper into cybersecurity research. My background spans backend and application development, embedded systems, and security testing, which helps me connect software behavior to the devices and networks around it.</p>
+          <p>I’m especially interested in practical security work: building a small lab, asking a precise question, and documenting what the evidence shows.</p>
+          <dl class="credential-row">
+            <div><dt>PenTest+</dt><dd>CompTIA certification</dd></div>
+            <div><dt>MBA</dt><dd>Crisis Management</dd></div>
+            <div><dt>MSc Student</dt><dd>Cybersecurity</dd></div>
+          </dl>
+        </div>
       </div>
     </section>
 
-    <section class="videos-section section-pad" id="videos">
-      <div class="section-heading"><div><p class="eyebrow">VIDEO DEMONSTRATIONS</p><h2>See the work <span>in motion.</span></h2></div></div>
-      <div class="video-grid" id="videoGrid" aria-live="polite"></div>
+    <section class="contact-section section-pad" aria-labelledby="contact-title">
+      <div class="reveal">
+        <p class="eyebrow">LET’S EXCHANGE IDEAS</p>
+        <h2 id="contact-title">Have a system<br>worth <span>understanding?</span></h2>
+        <p class="contact-copy">I’m interested in research conversations and opportunities around embedded, automotive, and robotics security.</p>
+        <a class="button primary" href="https://github.com/th3-black-jackal" rel="me noopener">Find me on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
     </section>
-
-    <section class="about-section section-pad" id="about">
-      <div class="about-panel"><div class="about-label"><p class="eyebrow">THE PERSON BEHIND THE LABS</p><h2>Curiosity, with<br><span>a systems view.</span></h2></div><div class="about-copy"><p>I’m a software engineer moving deeper into cybersecurity research. My background spans backend and application development, embedded systems, and security testing, which helps me connect software behavior to the devices and networks around it.</p><p>I’m especially interested in practical security work: building a small lab, asking a precise question, and documenting what the evidence shows.</p><div class="credential-row"><div><strong>PenTest+</strong><small>CompTIA certification</small></div><div><strong>MBA</strong><small>Crisis Management</small></div><div><strong>MSc Student</strong><small>Cybersecurity</small></div></div></div></div>
-    </section>
-
-    <section class="contact-section section-pad"><p class="eyebrow">LET’S EXCHANGE IDEAS</p><h2>Have a system<br>worth <span>understanding?</span></h2><p class="contact-copy">I’m interested in research conversations and opportunities around embedded, automotive, and robotics security.</p><a class="button primary" href="https://github.com/YOUR_GITHUB_USERNAME">Find me on GitHub</a></section>
   </main>
-  <footer><a class="wordmark" href="#top"><span class="mark">AI</span></a><span>IoT · AUTOMOTIVE · ROBOTICS SECURITY</span><a href="#top">Back to top</a></footer>
+
+  <footer>
+    <a class="wordmark" href="#top" aria-label="Back to top"><span class="mark" aria-hidden="true">AI</span></a>
+    <span>IoT · AUTOMOTIVE · ROBOTICS SECURITY</span>
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+
   <script src="videos.js"></script>
   <script src="app.js"></script>
 </body>
