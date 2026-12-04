@@ -233,7 +233,6 @@ h1 {
   font: 10px var(--mono); letter-spacing: .08em; color: #bfd2d8;
   background: #0d1821; border: 1px solid #29414a; padding: 8px 11px;
 }
-.node i { display: block; width: 6px; height: 6px; background: var(--lime); border-radius: 50%; box-shadow: 0 0 9px var(--lime); }
 .node-a { left: 8px; top: 155px; }
 .node-b { right: 8px; top: 142px; }
 .node-c { left: 194px; bottom: 29px; }
@@ -266,23 +265,6 @@ h1 {
 .focus-card h3 { font-size: 22px; margin: 20px 0 10px; letter-spacing: -.03em; }
 .focus-card p { font-size: 15px; color: var(--muted); line-height: 1.7; max-width: 300px; min-height: 78px; }
 
-.line-icon { height: 82px; width: 100px; position: relative; margin-top: 18px; }
-.icon-iot span, .icon-auto span, .icon-robot span { position: absolute; display: block; border: 1px solid var(--cyan); }
-.icon-iot span:nth-child(1) { width: 33px; height: 33px; left: 34px; top: 25px; }
-.icon-iot span:nth-child(2) { width: 57px; height: 57px; left: 22px; top: 13px; border-radius: 50%; border-color: #477b7c; }
-.icon-iot span:nth-child(3) { width: 78px; height: 78px; left: 11px; top: 2px; border-radius: 50%; border-style: dashed; border-color: #365a61; }
-.icon-iot span:nth-child(4) { width: 12px; height: 12px; left: 45px; top: 35px; background: var(--cyan); border: none; }
-.icon-iot b, .icon-auto b, .icon-robot b {
-  position: absolute; width: 5px; height: 5px; border-radius: 50%;
-  background: var(--lime); left: 10px; top: 20px; box-shadow: 0 0 11px var(--lime);
-}
-.icon-auto span:nth-child(1) { left: 13px; top: 27px; width: 70px; height: 28px; border-radius: 8px 18px 4px 4px; transform: skew(-12deg); }
-.icon-auto span:nth-child(2) { left: 28px; top: 14px; width: 34px; height: 18px; border-radius: 14px 12px 0 0; transform: skew(-17deg); }
-.icon-auto b { left: 26px; top: 51px; width: 12px; height: 12px; border: 2px solid var(--lime); background: #111d27; }
-.icon-robot span:nth-child(1) { width: 23px; height: 23px; left: 35px; top: 8px; border-radius: 4px; }
-.icon-robot span:nth-child(2) { width: 9px; height: 31px; left: 42px; top: 32px; }
-.icon-robot span:nth-child(3) { width: 43px; height: 8px; left: 24px; top: 40px; transform: rotate(-25deg); }
-.icon-robot b { left: 70px; top: 10px; }
 
 /* ---------- Work ---------- */
 .work-section { background: var(--bg); }
@@ -573,3 +555,118 @@ footer > span { font: italic 400 17px/1.4 var(--serif); letter-spacing: 0; color
 
 /* Video labels in the same friendly voice as the rest */
 .video-project { text-transform: none; letter-spacing: .02em; color: var(--sand); font-size: 12px; }
+
+/* ==========================================================================
+   Icons: one outline family (Lucide), one stroke weight, size tokens
+   ========================================================================== */
+:root {
+  --icon-xs: 13px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 30px;
+  --icon-stroke: 1.6;
+}
+.icon {
+  width: var(--icon-md); height: var(--icon-md); flex: none;
+  fill: none; stroke: currentColor; stroke-width: var(--icon-stroke);
+  stroke-linecap: round; stroke-linejoin: round;
+  vertical-align: -0.2em;
+}
+.icon-xs { width: var(--icon-xs); height: var(--icon-xs); stroke-width: 1.8; }
+.icon-sm { width: var(--icon-sm); height: var(--icon-sm); stroke-width: 1.8; }
+.icon-lg { width: var(--icon-lg); height: var(--icon-lg); stroke-width: 1.4; }
+
+/* Links with a trailing arrow nudge it on hover */
+.button .icon-sm, .nav-cta .icon-sm, footer > a .icon-sm { transition: transform var(--fast) var(--ease); }
+.button:hover .icon-sm, .nav-cta:hover .icon-sm { transform: translate(2px, -2px); }
+footer > a:hover .icon-sm { transform: translateY(-2px); }
+
+/* Hello wave */
+.wave { width: 22px; height: 22px; color: var(--sand); transform-origin: 65% 85%; }
+
+/* Hero chips */
+.node { gap: 7px; padding: 7px 12px 7px 10px; }
+.node .icon { color: var(--lime); }
+
+/* Feature tiles on the focus cards */
+.feature-icon {
+  position: relative; margin-top: 22px;
+  width: 64px; height: 64px; border-radius: 18px;
+  display: grid; place-items: center; color: var(--cyan);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(84, 221, 206, .20), transparent 65%),
+    #0f1b26;
+  border: 1px solid rgba(84, 221, 206, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 10px 24px rgba(0, 0, 0, .25);
+  transition: transform 300ms var(--ease), box-shadow 300ms var(--ease), border-color 300ms var(--ease);
+}
+.feature-icon::before {
+  content: ""; position: absolute; inset: -9px; border-radius: 24px;
+  border: 1px dashed rgba(84, 221, 206, .18);
+  transition: inset 300ms var(--ease), border-color 300ms var(--ease);
+}
+.feature-icon .ping {
+  position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--lime); box-shadow: 0 0 0 3px #111b26, 0 0 12px var(--lime);
+}
+.feature-icon .ping::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--lime);
+  animation: ping 2.6s cubic-bezier(0, 0, .2, 1) infinite;
+}
+@keyframes ping { 70%, 100% { transform: scale(2.6); opacity: 0; } }
+.focus-card:hover .feature-icon {
+  transform: translateY(-2px) rotate(-4deg);
+  border-color: rgba(84, 221, 206, .55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 30px rgba(84, 221, 206, .18);
+}
+.focus-card:hover .feature-icon::before { inset: -12px; border-color: rgba(84, 221, 206, .35); }
+
+/* How I work: icon badge with a small step number */
+.step-num { position: relative; width: 52px; height: 52px; border-radius: 16px; color: var(--cyan); }
+.step-num .icon { width: 24px; height: 24px; }
+.step-num b {
+  position: absolute; right: -7px; bottom: -7px;
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font: italic 400 15px/1 var(--serif); color: var(--on-accent); background: var(--sand);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.method-steps h3 { margin-top: 4px; }
+
+/* Now list tags */
+.now-tag { display: inline-flex; align-items: center; gap: 8px; }
+.now-tag .icon { color: var(--sand); }
+
+/* Work rows: small framed type icon */
+.work-type { display: flex; align-items: center; gap: 10px; }
+.type-icon {
+  width: 30px; height: 30px; border-radius: 9px; flex: none;
+  display: grid; place-items: center; color: var(--cyan);
+  background: rgba(84, 221, 206, .07); border: 1px solid rgba(84, 221, 206, .22);
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+.work-item:hover .type-icon { background: rgba(84, 221, 206, .14); border-color: rgba(84, 221, 206, .5); }
+
+/* Credentials */
+.credential-row dt { display: flex; align-items: center; gap: 8px; }
+.cred-icon { width: 18px; height: 18px; color: var(--cyan); }
+.credential-row dd { padding-left: 26px; }
+
+/* Portrait caption & empty state */
+.portrait figcaption { display: inline-flex; align-items: center; gap: 6px; }
+.portrait figcaption .icon { stroke-width: 2; }
+.video-empty { display: flex; align-items: center; gap: 12px; }
+.video-empty .icon { color: var(--cyan); width: 22px; height: 22px; }
+
+@media (max-width: 650px) {
+  .work-type { align-self: center; }
+  .credential-row dd { padding-left: 0; }
+  .feature-icon { width: 58px; height: 58px; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature-icon .ping::after { display: none; }
+}
+.work-item { grid-template-columns: 236px 1fr 130px; }
+@media (max-width: 1100px) { .work-item { grid-template-columns: 210px 1fr 110px; } }
+@media (max-width: 650px) { .work-item { grid-template-columns: 1fr auto; } }
+.now-list li { grid-template-columns: 140px 1fr; }
+@media (max-width: 650px) { .now-list li { grid-template-columns: 1fr; } }
