@@ -37,6 +37,9 @@ button,input{font:inherit;color:inherit}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1480px;margin:0 auto;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
 .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line2);border-radius:999px;font-size:14px;font-weight:600;color:var(--ink2);transition:border-color .16s,color .16s}
 .back:hover{border-color:var(--cyan);color:var(--cyan)}
+.back{white-space:nowrap}
+@media(max-width:600px){.brand span:last-child{display:none}}
+
 .back:hover .icon{transform:translateX(-2px)}.back .icon{transition:transform .16s}
 .brand{display:flex;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.1em;color:var(--mute)}
 .mark{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--cyan);border-radius:8px;color:var(--cyan);font:500 11px var(--mono)}
@@ -58,13 +61,15 @@ button,input{font:inherit;color:inherit}
   <div>
     <p class="eyebrow">Interactive lab · Automotive</p>
     <h1>Vehicle E/E architecture <em>explorer</em></h1>
-    <p class="intro">Before you can secure a car, you need a map of it. Hover any ECU, sensor or port to see what it does, where it sits and which network it talks on.</p>
+    <p class="intro">Before you can secure a car, you need a map of it. Hover any ECU, sensor or port to see what it does, where it sits and which network it talks on. Double-click the gateway, an ECU, the head unit or the OBD-II port to open its <a class="inl" href="components.html">component diagram</a>.</p>
   </div>
   <ul class="hint" aria-label="Controls">
     <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /> <path d="M16.472 7.528A5 10 0 1 0 13 21.798" /> <path d="M21.798 11A10 5 0 1 0 19 15.57" /></svg><span><b>Drag</b> to orbit</span></li>
     <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /></svg><span><b>Scroll</b> to zoom</span></li>
     <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 17v5" /> <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></svg><span><b>Click</b> to pin a card</span></li>
+    <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg><span><b>Double-click</b> for its diagram</span></li>
   </ul>
+  <div id="hud"></div>
 </header>
 
 <style>
@@ -86,6 +91,11 @@ button,input{font:inherit;color:inherit}
 .tip .loc .icon{width:14px;height:14px}
 .tip p{margin:0 0 8px;font-size:15px;line-height:1.45}
 .tip ul{margin:0;padding-left:18px;font-size:14px;color:var(--mute)}
+.inl{color:var(--cyan);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--cyan) 40%,transparent);text-underline-offset:3px}
+.tip .diag{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.open-diag{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:99px;border:1px solid var(--cyan);background:rgba(84,221,206,.1);color:var(--ink);font:600 13.5px var(--sans);cursor:pointer}
+.open-diag:hover{background:rgba(84,221,206,.2)}
+.open-diag .icon{width:16px;height:16px}
 .tip .x{position:absolute;top:6px;right:6px;width:36px;height:36px;display:none;place-items:center;color:var(--mute);border:0;border-radius:8px;background:transparent;cursor:pointer}
 .tip.pinned .x{display:grid}
 .tip .x:hover{background:var(--line);color:var(--ink)}
@@ -146,6 +156,7 @@ aside h3 .icon{width:16px;height:16px}
 </style>
 <footer class="foot"><p>Component positions show a typical modern sedan layout for illustration, not a specific vehicle. The car is built from simple shapes and can be swapped for a detailed glTF model.</p><a href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a></footer>
 
+<script src="labs-progress.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -253,6 +264,13 @@ const ITEMS=[
   s:['Diagnostic trouble codes','Live data PIDs','ECU flashing']}
 ];
 const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+/* parts that have a component diagram: double-click (or the card button) opens it */
+const DIAG={gw:'gateway',obd:'replay',hu:'vehicle:infotainment'};
+ITEMS.forEach(i=>{if(i.t==='ecu'&&!DIAG[i.id])DIAG[i.id]='vehicle:ecu'});
+const DIAG_NAME={gateway:'Gateway diagram',replay:'Replay adapter diagram','vehicle:infotainment':'Vehicle overview','vehicle:ecu':'Vehicle overview'};
+const LPX=window.LabsProgress;
+function openDiagram(id){const d=DIAG[id];if(!d)return;const fresh=LPX&&LPX.badge('deepdive');
+  const go=()=>{location.href='components.html#'+d+'&from='+id};fresh?setTimeout(go,900):go()}
 const wireBus=i=>i.bus.find(b=>b!=='conn')||'conn';
 const on=Object.fromEntries(Object.keys(BUS).map(k=>[k,true]));
 
@@ -276,7 +294,7 @@ renderList();
 
 const tip=$('#tip');
 function fillTip(i){
-  tip.innerHTML=`<button class="x" type="button" aria-label="Close card">${ICON_X}</button><h3>${i.n}</h3><div class="chips">${i.bus.map(chip).join('')}</div><div class="loc">${ICON_PIN}${i.loc}${i.p.length>1?' · '+i.p.length+' units':''}</div><p>${i.d}</p><ul>${i.s.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  tip.innerHTML=`<button class="x" type="button" aria-label="Close card">${ICON_X}</button><h3>${i.n}</h3><div class="chips">${i.bus.map(chip).join('')}</div><div class="loc">${ICON_PIN}${i.loc}${i.p.length>1?' · '+i.p.length+' units':''}</div><p>${i.d}</p><ul>${i.s.map(x=>`<li>${x}</li>`).join('')}</ul>${DIAG[i.id]?`<div class="diag"><button class="open-diag" type="button" data-id="${i.id}"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /> <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /> <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" /></svg>Open ${DIAG_NAME[DIAG[i.id]]}</button><span>or double-click the part</span></div>`:''}`;
 }
 
 if(!window.THREE||!THREE.OrbitControls){$('#status').textContent='The 3D library could not load. Check your connection and reload.';$('#status').classList.add('err');}
@@ -373,12 +391,15 @@ function apply(){
   wires.forEach(w=>{w.m.visible=on[w.bus]&&visible(byId[w.from]);const mine=hot&&(w.from===hot||w.to===hot);w.m.material.opacity=!hot?0.75:mine?1:0.07;w.m.scale.setScalar(1)});
   document.querySelectorAll('#list button,#entry button').forEach(b=>b.classList.toggle('act',b.dataset.id===hot));
 }
+let discT=0;
+function discoverCar(id){if(!LPX)return;LPX.discover('car',id);const s=LPX.seen('car');
+  if(ENTRY.every(([e])=>s.includes(e)))LPX.badge('surface');if(s.length>=15)LPX.badge('mechanic')}
 function show(id,k,anc){
   if(!id){hot=null;anchor=null;tip.classList.remove('on','pinned');renderer.domElement.classList.remove('hot');apply();return}
-  if(hot!==id)fillTip(byId[id]);
+  if(hot!==id){fillTip(byId[id]);clearTimeout(discT);discT=setTimeout(()=>{if(hot===id)discoverCar(id)},400)}
   hot=id;anchor=anc||{id,k:k||0};tip.classList.add('on');renderer.domElement.classList.add('hot');apply();
 }
-tip.addEventListener('click',e=>{if(e.target.closest('.x')){pinned=null;show(null)}});
+tip.addEventListener('click',e=>{if(e.target.closest('.x')){pinned=null;show(null);return}const o=e.target.closest('.open-diag');if(o)openDiagram(o.dataset.id)});
 $('#nets').addEventListener('click',e=>{const b=e.target.closest('.net');if(!b)return;on[b.dataset.b]=!on[b.dataset.b];b.setAttribute('aria-pressed',on[b.dataset.b]);
   if(hot&&!visible(byId[hot])){pinned=null;show(null)}renderList();apply()});
 $('#q').addEventListener('input',renderList);
@@ -411,6 +432,8 @@ cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 cv.addEventListener('click',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const h=pick(e);
   if(h){pinned=h.id;show(h.id,h.k);tip.classList.add('pinned')}else{pinned=null;show(null)}});
 
+cv.addEventListener('dblclick',e=>{const h=pick(e);if(h&&DIAG[h.id])openDiagram(h.id)});
+$('#list').addEventListener('dblclick',e=>{const b=e.target.closest('button');if(b&&DIAG[b.dataset.id])openDiagram(b.dataset.id)});
 /* ---------- loop ---------- */
 const v=new THREE.Vector3();
 function placeTip(){
@@ -418,7 +441,10 @@ function placeTip(){
   let x,y;const W=view.clientWidth,H=view.clientHeight;
   if(anchor.x!=null){x=anchor.x;y=anchor.y}else{v.set(...byId[anchor.id].p[anchor.k]).project(camera);x=(v.x+1)/2*W;y=(1-v.y)/2*H}
   const tw=tip.offsetWidth,th=tip.offsetHeight;
-  let lx=x+18,ly=y+18;if(lx+tw>W-12)lx=x-tw-18;if(lx<12)lx=12;if(ly+th>H-12)ly=y-th-18;if(ly<12)ly=12;
+  let lx=x+18,ly=y+18;
+  if(anchor.x==null){lx=x+44;ly=y-th/2;if(lx+tw>W-12)lx=x-tw-44}  // pinned to a 3D point: sit beside it, not on top of it
+  else{if(lx+tw>W-12)lx=x-tw-18;if(ly+th>H-12)ly=y-th-18}
+  if(lx<12)lx=12;if(ly<12)ly=12;if(ly+th>H-12)ly=Math.max(12,H-12-th);
   tip.style.left=lx+'px';tip.style.top=ly+'px';
 }
 function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
@@ -437,8 +463,12 @@ function setRunning(){const r=inView&&!document.hidden;if(r===running)return;run
 new IntersectionObserver(([e])=>{inView=e.isIntersecting;setRunning()}).observe(view);
 document.addEventListener('visibilitychange',setRunning);
 apply();$('#status').remove();raf=requestAnimationFrame(tick);
+/* arriving from a component diagram: ee-explorer.html#focus=<part id> pins that part */
+const fm=location.hash.match(/focus=([\w-]+)/);
+if(fm&&byId[fm[1]]){const id=fm[1];setTimeout(()=>{pinned=id;show(id);tip.classList.add('pinned');flyTo(byId[id].p[0])},350)}
 }
 }
+window.LabsProgress&&LabsProgress.mountHud(document.getElementById('hud'),{href:'components.html#vehicle',label:'Open the component diagrams, missions and badges'});
 </script>
 </body>
 </html>
