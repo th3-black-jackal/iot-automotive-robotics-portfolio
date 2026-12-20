@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1019">
+<meta name="description" content="An interactive 3D map of the Unitree G1 humanoid: its computers, sensors, motors and every wired and wireless way in, with what published security research found.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unitree G1 interface explorer">
+<meta property="og:description" content="Hover any sensor, port or radio on a 3D Unitree G1 to see what it does, what it connects to, and how it has been attacked.">
+<!-- Replace https://YOUR-SITE-URL with your published address (same as on index.html). -->
+<meta property="og:image" content="https://YOUR-SITE-URL/images/g1-explorer-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Unitree G1 interface explorer · Notes from my labs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1019'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='5' fill='none' stroke='%2354ddce'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='11' fill='%2354ddce' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1019;--bg2:#0d151f;--panel:#121d29;--ink:#e9f0f5;--ink2:#b4c2cd;--mute:#9aaab8;--line:#243442;--line2:#314656;--cyan:#54ddce;--sand:#f0cf9c;--sans:Manrope,system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--serif:'Instrument Serif',Georgia,serif;--can:#3b73c4;--lin:#e0a019;--fr:#2f9e57;--eth:#14a0a0;--conn:#8b55d6;--hw:#8a94a3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--sans);font-weight:600;letter-spacing:-.03em;margin:0;line-height:1.1;text-wrap:balance}
+h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--cyan)}
+a{color:inherit;text-decoration:none}
+.icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:1rem;top:-100px;z-index:50;background:var(--cyan);color:#07141a;padding:.7rem 1rem;font-weight:700}.skip:focus{top:1rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#viewer">Skip to the 3D explorer</a>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1480px;margin:0 auto;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line2);border-radius:999px;font-size:14px;font-weight:600;color:var(--ink2);transition:border-color .16s,color .16s}
+.back:hover{border-color:var(--cyan);color:var(--cyan)}
+.back{white-space:nowrap}
+@media(max-width:600px){.brand span:last-child{display:none}}
+
+.back:hover .icon{transform:translateX(-2px)}.back .icon{transition:transform .16s}
+.brand{display:flex;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.1em;color:var(--mute)}
+.mark{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--cyan);border-radius:8px;color:var(--cyan);font:500 11px var(--mono)}
+.eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:14px;font-weight:600;color:var(--sand)}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.7}
+.top{padding:34px max(4vw,16px) 22px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between;max-width:1480px;margin:0 auto}
+.top h1{font-size:clamp(32px,4.2vw,54px)}
+.top p.intro{margin:12px 0 0;color:var(--ink2);max-width:62ch;font-size:17px}
+.hint{font-size:14px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.hint li{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg2)}
+.hint .icon{width:16px;height:16px;color:var(--cyan)}
+.hint b{color:var(--ink);font-weight:600}
+</style>
+<nav class="bar" aria-label="Site">
+  <a class="back" href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Back to portfolio</a>
+  <a class="brand" href="index.html" aria-label="Notes from my labs, home"><span class="mark" aria-hidden="true">AI</span><span>notes from my labs</span></a>
+</nav>
+<header class="top">
+  <div>
+    <p class="eyebrow">Interactive lab · Robotics</p>
+    <h1>Unitree G1 interface <em>explorer</em></h1>
+    <p class="intro">A humanoid is a computer network that walks. Hover any sensor, port, radio or motor on the G1 to see what it does, what it’s wired to, and what security researchers have found.</p>
+  </div>
+  <ul class="hint" aria-label="Controls">
+    <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /> <path d="M16.472 7.528A5 10 0 1 0 13 21.798" /> <path d="M21.798 11A10 5 0 1 0 19 15.57" /></svg><span><b>Drag</b> to orbit</span></li>
+    <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /></svg><span><b>Scroll</b> to zoom</span></li>
+    <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 17v5" /> <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></svg><span><b>Click</b> to pin a card</span></li>
+  </ul>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:0 max(4vw,16px) 20px;max-width:1480px;margin:0 auto}
+.viewer{position:relative;height:clamp(440px,74vh,820px);border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(120% 90% at 50% 35%,#16222f 0%,#0a1019 70%)}
+.viewer canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.viewer canvas.hot{cursor:pointer}
+.status{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;color:var(--mute);font-size:15px;pointer-events:none}
+.status::before{content:"";width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--cyan);animation:spin .8s linear infinite}
+.status.err::before{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tip{position:absolute;left:0;top:0;width:min(320px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px 12px;box-shadow:0 18px 44px rgba(0,0,0,.45);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:3}
+.tip.on{opacity:1;transform:none}
+.tip.pinned{pointer-events:auto}
+.tip h3{font-size:21px;margin-bottom:6px;padding-right:26px}
+.tip .loc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sand);margin-bottom:8px}
+.tip .loc .icon{width:14px;height:14px}
+.tip p{margin:0 0 8px;font-size:15px;line-height:1.45}
+.tip ul{margin:0;padding-left:18px;font-size:14px;color:var(--mute)}
+.tip .x{position:absolute;top:6px;right:6px;width:36px;height:36px;display:none;place-items:center;color:var(--mute);border:0;border-radius:8px;background:transparent;cursor:pointer}
+.tip.pinned .x{display:grid}
+.tip .x:hover{background:var(--line);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12px/1.5 var(--mono);padding:2px 10px 2px 8px;border-radius:99px;color:var(--ink);white-space:nowrap;border:1px solid color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.legend{position:absolute;left:12px;bottom:12px;border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:7px 12px;border-radius:10px;backdrop-filter:blur(6px);max-width:calc(100% - 24px)}
+.legend i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+<main class="wrap">
+  <section class="viewer" id="viewer" aria-label="3D model of the Unitree G1 humanoid">
+    <div class="status" id="status">Loading 3D model…</div>
+    <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+<style>
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;max-height:clamp(440px,74vh,820px)}
+aside h2{font-size:18px;margin-bottom:12px}
+aside h3{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:0;color:var(--sand);margin:14px 0 8px}
+aside h3 .icon{width:16px;height:16px}
+.pad{padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.nets{display:flex;flex-wrap:wrap;gap:6px}
+.net{min-height:40px;color:var(--ink2);border:1px solid var(--line);background:transparent;border-radius:99px;padding:4px 11px;cursor:pointer;font-size:14px;display:flex;align-items:center}
+.net[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.net:hover{border-color:var(--line2);color:var(--ink)}
+.entry{display:flex;flex-wrap:wrap;gap:6px}
+.entry button{min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 10px;border:1px dashed color-mix(in srgb,var(--sand) 45%,transparent);border-radius:99px;background:transparent;color:var(--ink2);font-size:13.5px;cursor:pointer;transition:border-color .16s,color .16s,background .16s}
+.entry button:hover,.entry button.act{border-style:solid;border-color:var(--sand);color:var(--ink);background:color-mix(in srgb,var(--sand) 10%,transparent)}
+.entry .icon{width:15px;height:15px;color:var(--sand)}
+.net small{color:var(--mute);margin-left:5px}
+.search{width:100%;margin-top:14px;color:var(--ink);min-height:42px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+.list{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}
+.list button{width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:9px 10px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:0 4px;align-items:baseline}
+.list button:hover,.list button.act{background:var(--bg)}
+.list .nm{font-weight:600;font-size:15px;color:var(--ink)}
+.list .sub{grid-column:2;font-size:13px;color:var(--mute)}
+.empty{padding:16px;color:var(--mute);font-size:14px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{max-height:none}.list{max-height:420px}}
+@media(max-width:600px){.viewer{height:62vh;min-height:380px}.legend{display:none}.tip{width:calc(100% - 24px)}}
+</style>
+  <aside>
+    <div class="pad">
+      <h2>Links and components</h2>
+      <div class="nets" id="nets" aria-label="Show or hide a link type"></div>
+      <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M12 8v4" /> <path d="M12 16h.01" /></svg>Ways in from outside</h3>
+      <div class="entry" id="entry" aria-label="External attack surface"></div>
+      <input class="search" id="q" type="search" placeholder="Search components" aria-label="Search components">
+    </div>
+    <ul class="list" id="list"></ul>
+  </aside>
+</main>
+
+<style>
+.foot{max-width:1480px;margin:0 auto;padding:4px max(4vw,16px) 36px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center}
+.foot p{margin:0;max-width:80ch}
+.foot a{color:var(--cyan);font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+</style>
+
+<style>
+.explain{max-width:1480px;margin:0 auto;padding:36px max(4vw,16px) 8px}
+.explain>h2{font-size:clamp(26px,3vw,38px);margin:0 0 8px}
+.explain>p.lede{color:var(--ink2);max-width:70ch;margin:0 0 26px;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px}
+.card .ci{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:var(--cyan);background:rgba(84,221,206,.08);border:1px solid rgba(84,221,206,.28);margin-bottom:14px}
+.card .ci .icon{width:22px;height:22px}
+.card h3{font-size:19px;margin:0 0 8px}
+.card p{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.6}
+.card p:last-child{margin-bottom:0}
+.card .jump{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:4px;padding:0 14px 0 10px;border:1px solid var(--line2);border-radius:99px;background:transparent;color:var(--ink2);font:600 13.5px var(--sans);cursor:pointer;transition:border-color .16s,color .16s}
+.card .jump:hover{border-color:var(--cyan);color:var(--cyan)}
+.card .jump .icon{width:15px;height:15px}
+.checks{margin:26px 0 0;padding:22px 24px;border:1px dashed color-mix(in srgb,var(--sand) 40%,transparent);border-radius:16px;background:color-mix(in srgb,var(--sand) 4%,transparent)}
+.checks h3{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--sand);margin:0 0 10px;letter-spacing:0}
+.checks h3 .icon{width:18px;height:18px}
+.checks ul{margin:0;padding-left:20px;color:var(--ink2);font-size:15px;columns:2;column-gap:40px}
+.checks li{margin:0 0 6px;break-inside:avoid}
+.sources{max-width:1480px;margin:0 auto;padding:26px max(4vw,16px) 6px;font-size:14px;color:var(--mute)}
+.sources h2{font-size:16px;letter-spacing:0;margin:0 0 8px;color:var(--ink2)}
+.sources ol{margin:0;padding-left:20px;columns:2;column-gap:40px}
+.sources li{margin:0 0 6px;break-inside:avoid}
+.sources a{color:var(--cyan);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--cyan) 40%,transparent);text-underline-offset:3px}
+@media(max-width:900px){.cards{grid-template-columns:1fr}.checks ul,.sources ol{columns:1}}
+</style>
+<section class="explain" aria-labelledby="explain-title">
+  <h2 id="explain-title">How the G1 is put together, <em>in plain words</em></h2>
+  <p class="lede">Strip away the body panels and a G1 is a handful of Linux computers, a few dozen motors and a set of sensors, all sharing one internal network, with several radios and ports reaching outside. Here’s the short version of what matters for security.</p>
+  <ul class="cards">
+    <li class="card">
+      <div class="ci"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="16" y="16" width="6" height="6" rx="1" /> <rect x="2" y="16" width="6" height="6" rx="1" /> <rect x="9" y="2" width="6" height="6" rx="1" /> <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /> <path d="M12 12V8" /></svg></div>
+      <h3>Two brains, one flat network</h3>
+      <p>A <b>locomotion computer</b> keeps the robot balanced and drives every joint. On EDU models an optional <b>Jetson Orin NX</b> runs your own code. Both, plus the LiDAR and the neck’s Ethernet ports, sit on one internal switch at <code>192.168.123.0/24</code>.</p>
+      <p>They talk using DDS, the middleware under ROS 2. Alias Robotics found that traffic travels unencrypted, so anything on that network can watch it.</p>
+      <button class="jump" type="button" data-id="switch"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /> <line x1="22" x2="18" y1="12" y2="12" /> <line x1="6" x2="2" y1="12" y2="12" /> <line x1="12" x2="12" y1="6" y2="2" /> <line x1="12" x2="12" y1="22" y2="18" /></svg>Show the internal switch</button>
+    </li>
+    <li class="card">
+      <div class="ci"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 7 10 10-5 5V2l5 5L7 17" /></svg></div>
+      <h3>The wireless front door</h3>
+      <p>The Unitree app hands the robot its Wi-Fi details over <b>Bluetooth LE</b>. That setup service has been the target of two public root exploits: <b>UniPwn</b> in September 2025, and the <b>CVE-2026-76639 / 76640</b> chain in August 2026.</p>
+      <p>Both came from the same pattern: a trusted setup channel that trusted its input too much.</p>
+      <button class="jump" type="button" data-id="bt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /> <line x1="22" x2="18" y1="12" y2="12" /> <line x1="6" x2="2" y1="12" y2="12" /> <line x1="12" x2="12" y1="6" y2="2" /> <line x1="12" x2="12" y1="22" y2="18" /></svg>Show Bluetooth</button>
+    </li>
+    <li class="card">
+      <div class="ci"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22v-5" /> <path d="M15 8V2" /> <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /> <path d="M9 8V2" /></svg></div>
+      <h3>Ports at the back of the neck</h3>
+      <p>A panel behind the head has <b>two gigabit Ethernet</b> ports, <b>four USB-C</b> ports (one with DisplayPort), <b>power outputs</b> and a <b>GPIO</b> connector. They’re there so developers can plug in a laptop or add hardware.</p>
+      <p>It also means a few seconds of physical access puts someone on the same network as the motion controller.</p>
+      <button class="jump" type="button" data-id="rj45"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /> <line x1="22" x2="18" y1="12" y2="12" /> <line x1="6" x2="2" y1="12" y2="12" /> <line x1="12" x2="12" y1="6" y2="2" /> <line x1="12" x2="12" y1="22" y2="18" /></svg>Show the Ethernet ports</button>
+    </li>
+  </ul>
+  <div class="checks">
+    <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></svg>What I’d look at first in a lab</h3>
+    <ul>
+      <li>Firmware version, and whether it includes the fixes for the published Bluetooth chains.</li>
+      <li>Which services listen on the internal network, and from which computer.</li>
+      <li>What leaves the robot: telemetry, app relay and update traffic.</li>
+      <li>What a device plugged into a neck port can see and send over DDS.</li>
+      <li>Whether ROS 2 / DDS security can be enabled on the developer side.</li>
+      <li>How the remote controller and emergency damping behave when the network misbehaves.</li>
+    </ul>
+  </div>
+</section>
+<section class="sources" aria-labelledby="src-title">
+  <h2 id="src-title">Sources</h2>
+  <ol>
+    <li><a href="https://www.unitree.com/g1/" rel="noopener">Unitree G1 product page</a>: sensors, Wi-Fi 6 and Bluetooth 5.2, battery, optional Jetson Orin.</li>
+    <li><a href="https://westonrobot.github.io/docs-legacy/robot_user_guide/unitree/g1.html" rel="noopener">Weston Robot G1 user guide</a>: LiDAR and camera models, electrical interface table.</li>
+    <li><a href="https://zeulewan.github.io/robot-docs/infrastructure/unitree-g1/hardware/" rel="noopener">Community G1 hardware notes</a>: neck panel ports and the internal switch.</li>
+    <li><a href="https://arxiv.org/abs/2509.14139" rel="noopener">Alias Robotics, security assessment of the Unitree G1 (arXiv 2509.14139)</a>: telemetry, unencrypted DDS, BLE keys.</li>
+    <li><a href="https://spectrum.ieee.org/unitree-robot-exploit" rel="noopener">IEEE Spectrum on UniPwn</a> (September 2025).</li>
+    <li><a href="https://securityaffairs.com/198085/hacking/hack-one-robot-reach-the-next-unitree-g1-security-flaws.html" rel="noopener">Security Affairs on CVE-2026-76639 / 76640</a> (August 2026).</li>
+  </ol>
+</section>
+<footer class="foot"><p>Positions show where parts sit on a typical G1 EDU, simplified for illustration. The robot body is Unitree’s own G1 model from the <a href="https://github.com/unitreerobotics/unitree_ros" rel="noopener">unitree_ros</a> repository (BSD-3-Clause, © Unitree Robotics), simplified for the web; component markers are placed at the joint and sensor frames it defines, other parts approximately. Security notes summarise public research; check the current firmware before drawing conclusions about a specific unit.</p><a href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+/* ---------- data ---------- */
+const BUS={
+  eth:{n:'Ethernet / DDS',c:'#14a0a0'},
+  usb:{n:'USB',c:'#3b73c4'},
+  motor:{n:'Motor bus',c:'#2f9e57'},
+  wl:{n:'Wireless',c:'#8b55d6'},
+  pwr:{n:'Power',c:'#e0a019'},
+  hw:{n:'Internal wiring',c:'#8a94a3'}
+};
+// metres, from Unitree's g1_29dof URDF in its default standing pose. x = forward, y = up, z = the robot's right
+const LEGS=[[0,0.6896,-0.0645],[0,0.6591,-0.1165],[0.0462,0.5412,-0.1165],[0,0.353,-0.1186],[0,0.053,-0.1185],[0.012,0.0354,-0.1185]].flatMap(p=>[p,[p[0],p[1],-p[2]]]);
+const ARMS=[[0,1.0841,-0.1002],[0,1.0812,-0.1406],[0,0.978,-0.1468],[0.0158,0.8975,-0.1468],[0.1158,0.8875,-0.1487],[0.1538,0.8875,-0.1487],[0.1998,0.8875,-0.1487]].flatMap(p=>[p,[p[0],p[1],-p[2]]]);
+const WAIST=[[0,0.7923,0],[-0.004,0.8273,0],[-0.004,0.8463,0]];
+const ITEMS=[
+ {id:'loco',n:'Locomotion computer',t:'ecu',bus:['eth','motor'],p:[[0.005,0.95,0.03]],loc:'Inside the torso',
+  d:'Unitree’s main controller. It keeps the robot balanced, plans each step and streams commands to every joint motor hundreds of times a second. Standard firmware doesn’t give users a login here.',
+  s:['192.168.123.161 on the internal network','Publishes robot state and takes motion commands over DDS','The 2026 Bluetooth chain reached root on this computer']},
+ {id:'dev',n:'Development computer (EDU)',t:'ecu',bus:['eth','usb'],hub:'switch',p:[[-0.025,0.975,-0.035]],loc:'Back of the torso, EDU models',
+  d:'An optional NVIDIA Jetson Orin NX where your own code runs: ROS 2 nodes, perception, AI models. It reaches the locomotion computer through the same internal network as everything else.',
+  s:['192.168.123.164 by default','unitree_sdk2, unitree_ros2, LeRobot','Drives the USB-C ports on the neck panel']},
+ {id:'switch',n:'Internal Ethernet switch',t:'ecu',bus:['eth'],hub:'loco',p:[[-0.03,1.035,0.045]],loc:'Upper torso',
+  d:'A gigabit switch that joins both computers, the LiDAR and the two neck Ethernet ports into one flat network. There’s no DHCP, so devices use fixed addresses.',
+  s:['One subnet: 192.168.123.0/24','No separation between control and user devices','DDS traffic on it is unencrypted (Alias Robotics)']},
+ {id:'lidar',n:'Livox MID-360 LiDAR',t:'sensor',bus:['eth'],hub:'switch',p:[[-0.0037,1.2525,0]],loc:'Top of the head',
+  d:'A 360° 3D laser scanner for mapping, localisation and obstacle avoidance. It’s a network device in its own right, with its own address on the internal switch.',
+  s:['3D point cloud, 360° around the robot','Published to an internal DDS topic','Reachable by anything on the internal network']},
+ {id:'cam',n:'Intel RealSense D435i camera',t:'sensor',bus:['usb'],hub:'loco',p:[[0.0537,1.2661,-0.0175]],loc:'Behind the face visor',
+  d:'A stereo depth camera with an RGB sensor and its own IMU. It gives the robot depth for walking and grasping, and supplies the video the app can stream.',
+  s:['Depth 1280×720, colour 1920×1080 at 30 fps (Alias Robotics)','Video published as a DDS topic','Also feeds remote video through the cloud relay']},
+ {id:'mic',n:'Microphone array',t:'sensor',bus:['hw'],hub:'loco',p:[[0.062,1.205,0.035],[0.062,1.205,-0.035]],loc:'Lower face',
+  d:'Four microphones with noise and echo cancellation, used for voice interaction with the robot.',
+  s:['4-mic array (Unitree spec)','Audio published continuously on an internal DDS topic (Alias Robotics)','A privacy surface, not just a feature']},
+ {id:'spk',n:'5 W speaker',t:'sensor',bus:['hw'],hub:'loco',p:[[0.072,1.02,0.055]],loc:'Upper chest',
+  d:'Plays voice responses and sounds. It’s one of the outputs an attacker with control of the robot could also use.',
+  s:['5 W (Unitree spec)','Driven by the robot’s voice services']},
+ {id:'imu',n:'IMU (motion sensor)',t:'sensor',bus:['hw'],hub:'loco',p:[[-0.0436,0.9842,0.0022],[0.0452,0.7089,0]],loc:'Torso and pelvis (two units)',
+  d:'Measures orientation and acceleration so the controller knows which way is down. Balance depends on it.',
+  s:['One IMU in the torso, one in the pelvis (Unitree URDF)','9-axis IMU (Alias Robotics)','Orientation is also included in telemetry reports']},
+ {id:'batt',n:'Smart battery',t:'pwr',bus:['pwr'],p:[[-0.05,0.9,0]],loc:'Quick-release, back of the torso',
+  d:'A swappable lithium pack that powers everything, including the accessory outputs on the neck panel.',
+  s:['9000 mAh, 13-cell lithium','About 2 h of runtime','54 V 5 A charger']},
+ {id:'wifi',n:'Wi-Fi 6',t:'rf',bus:['wl'],hub:'loco',p:[[-0.062,1.105,-0.055]],loc:'Upper back',
+  d:'Joins the robot to your network for the app, remote video and cloud services. It’s configured over Bluetooth, which is where the published exploits come in.',
+  s:['Wi-Fi 6 (Unitree spec)','Carries app control, video and cloud traffic','Credentials arrive over the Bluetooth setup service']},
+ {id:'bt',n:'Bluetooth LE',t:'rf',bus:['wl'],hub:'loco',p:[[-0.062,1.105,0.055]],loc:'Upper back',
+  d:'Pairs the robot with the Unitree app and passes it Wi-Fi details. Researchers have twice shown this setup service can be abused for root access by anyone in Bluetooth range.',
+  s:['UniPwn (Sept 2025): hardcoded keys, command injection via Wi-Fi fields','CVE-2026-76639/76640 (Aug 2026): writes without pairing, chained with the cloud API','Wormable in principle: a hacked robot can reach others nearby']},
+ {id:'cloud',n:'Cloud and telemetry link',t:'rf',bus:['wl'],hub:'wifi',p:[[-0.45,1.45,0]],loc:'Outbound, over Wi-Fi',
+  d:'The robot keeps connections open to Unitree’s servers for the app, updates and state reports. Alias Robotics logged MQTT reports every five minutes with battery, joint and system data.',
+  s:['MQTT reports every 300 s (Alias Robotics, 2025)','Over-the-air software updates','App video relay; some clients skipped TLS checks (Alias Robotics)']},
+ {id:'remote',n:'Wireless remote controller',t:'rf',bus:['wl'],hub:'loco',p:[[0.55,0.9,-0.4]],loc:'Handheld, with the operator',
+  d:'The handheld controller for walking, posture modes and putting the robot into a safe damping state. In a lab it’s your first safety control.',
+  s:['Mode changes and emergency damping','Separate from the app’s Wi-Fi control']},
+ {id:'rj45',n:'Gigabit Ethernet ports',t:'port',bus:['eth'],hub:'switch',p:[[-0.074,1.12,0.02],[-0.074,1.12,-0.02]],loc:'Neck panel, behind the head',
+  d:'Where you plug in a laptop to develop or debug. Both ports go straight to the internal switch, so whatever is plugged in shares a network with the motion controller.',
+  s:['Set a static 192.168.123.x address, there is no DHCP','DDS / ROS 2 traffic visible to anything plugged in','Physical access is network access']},
+ {id:'usbc',n:'USB-C ports',t:'port',bus:['usb'],hub:'dev',p:[[-0.074,1.095,0.045],[-0.074,1.095,0.015],[-0.074,1.095,-0.015],[-0.074,1.095,-0.045]],loc:'Neck panel, behind the head',
+  d:'Three USB 3.0 host ports for cameras, Wi-Fi dongles or storage, plus one with DisplayPort 1.4 for a monitor. They’re wired to the development computer.',
+  s:['USB 3.0 host, 5 V 1.5 A each','One port: USB 3.2 + DisplayPort 1.4','A plugged-in device is trusted by the Jetson']},
+ {id:'pwrout',n:'Accessory power outputs',t:'port',bus:['pwr'],hub:'batt',p:[[-0.074,1.07,0.03],[-0.074,1.07,0],[-0.074,1.07,-0.03]],loc:'Neck panel, behind the head',
+  d:'XT30 power taps for add-ons such as an extra computer or a router. The battery output is not a charging input.',
+  s:['Battery voltage (about 58 V), 24 V and 12 V','5 A per output']},
+ {id:'gpio',n:'I/O connector',t:'port',bus:['pwr','hw'],hub:'dev',p:[[-0.074,1.048,0]],loc:'Neck panel, behind the head',
+  d:'A 12 V output plus GPIO lines from the development computer for custom hardware.',
+  s:['12 V 3 A output','GPIO from the Jetson']},
+ {id:'legm',n:'Leg joint motors',t:'motor',bus:['motor'],hub:'loco',p:LEGS,loc:'Hips, knees and ankles',
+  d:'Six motors per leg move the hips, knees and ankles. Each joint has dual encoders, so the controller knows its exact position and can control force, not just angle.',
+  s:['12 leg joints in total: hip ×3, knee, ankle ×2 per leg','Up to 90–120 N·m at the knee, depending on version','Commands come only from the locomotion computer']},
+ {id:'waist',n:'Waist motor',t:'motor',bus:['motor'],hub:'loco',p:WAIST,loc:'Between pelvis and torso',
+  d:'Lets the upper body twist. EDU versions can add waist roll and pitch for more reach.',
+  s:['Yaw, roll and pitch on the 29-joint EDU model','1 joint (yaw) on the 23-joint base model']},
+ {id:'armm',n:'Arm joint motors',t:'motor',bus:['motor'],hub:'loco',p:ARMS,loc:'Shoulders, elbows and wrists',
+  d:'Five joints per arm on the base model, seven with the EDU wrist upgrade, letting the G1 reach, carry and gesture.',
+  s:['7 joints per arm on the 29-joint EDU model (shown)','5 per arm on the base model','Up to about 2 kg payload per arm (base model)']},
+ {id:'hands',n:'Dexterous hands (optional)',t:'motor',bus:['motor'],hub:'dev',p:[[0.305,0.8975,0.138],[0.305,0.8975,-0.138]],loc:'End of each arm',
+  d:'Optional three-finger Dex3-1 hands on EDU versions, with tactile sensor arrays available, for grasping objects with controlled force.',
+  s:['3 fingers, force-controlled','Optional tactile sensor arrays']}
+];
+const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const wireBus=i=>i.bus.find(b=>b!=='wl'&&b!=='hw')||i.bus[0];
+const on=Object.fromEntries(Object.keys(BUS).map(k=>[k,true]));
+
+/* ---------- side panel ---------- */
+const $=s=>document.querySelector(s);
+const chip=b=>`<span class="chip" style="--c:${BUS[b].c}">${BUS[b].n}</span>`;
+const ICON_PIN='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></svg>';
+const ICON_X='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg>';
+const ICON_AIM='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /> <line x1="22" x2="18" y1="12" y2="12" /> <line x1="6" x2="2" y1="12" y2="12" /> <line x1="12" x2="12" y1="6" y2="2" /> <line x1="12" x2="12" y1="22" y2="18" /></svg>';
+const ENTRY=[['bt','Bluetooth LE'],['wifi','Wi-Fi'],['cloud','Cloud link'],['rj45','Ethernet ports'],['usbc','USB-C'],['remote','Remote control']];
+$('#entry').innerHTML=ENTRY.map(([id,l])=>`<button type="button" data-id="${id}">${ICON_AIM}${l}</button>`).join('');
+$('#legend').innerHTML=Object.values(BUS).map(b=>`<span><i style="background:${b.c}"></i>${b.n}</span>`).join('');
+$('#nets').innerHTML=Object.entries(BUS).map(([k,b])=>`<button class="net" data-b="${k}" aria-pressed="true"><span class="dot" style="background:${b.c}"></span>${b.n}<small>${ITEMS.filter(i=>i.bus.includes(k)).length}</small></button>`).join('');
+const visible=i=>i.bus.some(b=>on[b]);
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase();
+  const rows=ITEMS.filter(i=>visible(i)&&(!q||(i.n+' '+i.loc+' '+i.bus.map(b=>BUS[b].n).join(' ')).toLowerCase().includes(q)));
+  $('#list').innerHTML=rows.length?rows.map(i=>`<li><button data-id="${i.id}"><span class="dot" style="background:${BUS[i.bus[0]].c}"></span><span class="nm">${i.n}</span><span class="sub">${i.bus.map(b=>BUS[b].n).join(' · ')}${i.p.length>1?' · ×'+i.p.length:''}</span></button></li>`).join(''):'<li class="empty">No components match.</li>';
+}
+renderList();
+
+const tip=$('#tip');
+function fillTip(i){
+  tip.innerHTML=`<button class="x" type="button" aria-label="Close card">${ICON_X}</button><h3>${i.n}</h3><div class="chips">${i.bus.map(chip).join('')}</div><div class="loc">${ICON_PIN}${i.loc}${i.p.length>1?' · '+i.p.length+' units':''}</div><p>${i.d}</p><ul>${i.s.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+}
+
+if(!window.THREE||!THREE.OrbitControls){$('#status').textContent='The 3D library could not load. Check your connection and reload.';$('#status').classList.add('err');}
+else{
+/* ---------- scene ---------- */
+const view=$('#viewer');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+view.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(34,1,0.1,100);
+camera.position.set(1.95,1.1,1.6);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(0.03,0.7,0);controls.enableDamping=true;controls.minDistance=0.7;controls.maxDistance=5;controls.maxPolarAngle=Math.PI*0.56;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+controls.autoRotate=!reduce;controls.autoRotateSpeed=0.6;
+controls.addEventListener('start',()=>{controls.autoRotate=false;flight=null});
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(4,8,5);scene.add(sun);
+const grid=new THREE.GridHelper(4,20,0x54ddce,0x5b7186);grid.material.transparent=true;grid.material.opacity=0.16;scene.add(grid);
+
+/* The body is Unitree's own G1 mesh (unitree_ros, g1_29dof URDF, BSD-3-Clause), assembled in the
+   default standing pose and simplified for the web: models/g1.glb. If it can't load (for example when the
+   page is opened straight from disk), a simple-shapes stand-in is drawn instead. */
+const shellMat=new THREE.MeshStandardMaterial({color:0xb4c4d4,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide,roughness:0.35,metalness:0.25});
+const darkShell=new THREE.MeshStandardMaterial({color:0x1a2633,transparent:true,opacity:0.42,depthWrite:false,side:THREE.DoubleSide,roughness:0.25,metalness:0.5});
+const edgeMat=new THREE.LineBasicMaterial({color:0x8aa0b6,transparent:true,opacity:0.5});
+const darkEdge=new THREE.LineBasicMaterial({color:0x54ddce,transparent:true,opacity:0.22});
+const darkMat=new THREE.MeshStandardMaterial({color:0x0b1520,transparent:true,opacity:0.55,depthWrite:false,roughness:0.2,metalness:0.4});
+const jointMat=new THREE.MeshStandardMaterial({color:0x8a9bb0,transparent:true,opacity:0.1,depthWrite:false});
+function add(geo,mat,em,pos,rot,scl){const g=new THREE.Group();g.add(new THREE.Mesh(geo,mat));if(em)g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,24),em));
+  if(pos)g.position.set(...pos);if(rot)g.rotation.set(...rot);if(scl)g.scale.set(...scl);scene.add(g);return g}
+const up=new THREE.Vector3(0,1,0);
+function buildProcedural(){
+
+  function limb(a,b,r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),len=A.distanceTo(B);
+    const g=add(new THREE.CylinderGeometry(r*0.92,r,len,18,1,true),shellMat,edgeMat);g.position.copy(A).add(B).multiplyScalar(0.5);
+    g.quaternion.setFromUnitVectors(up,B.clone().sub(A).normalize());return g}
+  const ball=(p,r,m)=>add(new THREE.SphereGeometry(r,20,14),m||shellMat,m?null:edgeMat,p);
+  [1,-1].forEach(s=>{
+    s=-s;const z=0.1*s;
+    add(new THREE.BoxGeometry(0.2,0.035,0.085),shellMat,edgeMat,[0.035,0.022,z]);       // foot
+    limb([0,0.09,z],[0.015,0.38,z],0.042);                                               // shin
+    limb([0.015,0.38,z],[0,0.68,z],0.054);                                               // thigh
+    limb([0,1.055,0.19*s],[0.01,0.86,0.215*s],0.038);                                    // upper arm
+    limb([0.01,0.86,0.215*s],[0.085,0.71,0.215*s],0.033);                                // forearm
+    ball([0,1.055,0.19*s],0.052);                                                        // shoulder
+    add(new THREE.BoxGeometry(0.075,0.06,0.03),shellMat,edgeMat,[0.12,0.665,0.215*s],[0,0,-0.6]); // hand
+  });
+  add(new THREE.BoxGeometry(0.15,0.11,0.27),shellMat,edgeMat,[0,0.71,0]);                // pelvis
+  add(new THREE.CylinderGeometry(0.075,0.075,0.07,24),shellMat,edgeMat,[0,0.79,0]);      // waist
+  add(new THREE.CylinderGeometry(0.165,0.115,0.3,28),shellMat,edgeMat,[0,0.97,0],null,[0.62,1,1]); // torso
+  add(new THREE.CylinderGeometry(0.034,0.04,0.06,16),shellMat,edgeMat,[0,1.135,0]);     // neck
+  add(new THREE.SphereGeometry(0.095,28,20),shellMat,edgeMat,[0.005,1.2,0],null,[0.86,1,0.8]); // head
+  add(new THREE.SphereGeometry(0.096,28,16,-Math.PI*0.32,Math.PI*0.64,Math.PI*0.32,Math.PI*0.36),darkMat,null,[0.005,1.2,0],null,[0.87,1,0.81]); // face visor
+  // joint housings drawn faintly so motors read as part of the body
+}
+function bodyReady(){const st=document.getElementById('status');if(st)st.remove()}
+/* X-ray look: surfaces glow where they turn away from the viewer (a Fresnel rim), so the silhouette reads clearly
+   while the components inside stay visible. Light and dark shell panels keep Unitree's two-tone look. */
+function xray(rim,base,alpha){return new THREE.ShaderMaterial({
+  uniforms:{rim:{value:new THREE.Color(rim)},base:{value:new THREE.Color(base)},alpha:{value:alpha}},
+  vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform vec3 rim;uniform vec3 base;uniform float alpha;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.2);gl_FragColor=vec4(base*(1.0-f)+rim*f,alpha*(0.25+0.95*f));}',
+  transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending})}
+const xLight=xray(0xbfd3e6,0x2a3a4b,0.55), xDark=xray(0x54ddce,0x0c1a24,0.42);
+const seamLight=new THREE.LineBasicMaterial({color:0x9fb6cc,transparent:true,opacity:0.16,blending:THREE.AdditiveBlending,depthWrite:false});
+const seamDark=new THREE.LineBasicMaterial({color:0x54ddce,transparent:true,opacity:0.12,blending:THREE.AdditiveBlending,depthWrite:false});
+if(THREE.GLTFLoader){
+  new THREE.GLTFLoader().load('models/g1.glb',gltf=>{
+    gltf.scene.traverse(o=>{
+      if(!o.isMesh)return;
+      let dark=false;for(let n=o;n;n=n.parent)if(/__dark/.test(n.name||''))dark=true;
+      if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
+      o.material=dark?xDark:xLight;o.renderOrder=-1;
+      o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,70),dark?seamDark:seamLight));
+    });
+    scene.add(gltf.scene);bodyReady();
+  },undefined,()=>{buildProcedural();bodyReady()});
+}else{buildProcedural();bodyReady()}
+
+/* components */
+const geos={ecu:new THREE.BoxGeometry(0.07,0.024,0.055),sensor:new THREE.SphereGeometry(0.017,18,12),rf:new THREE.OctahedronGeometry(0.024),
+  port:new THREE.BoxGeometry(0.014,0.014,0.022),pwr:new THREE.BoxGeometry(0.045,0.1,0.11),motor:new THREE.CylinderGeometry(0.0155,0.0155,0.02,20).rotateX(Math.PI/2)};
+const hitGeo=new THREE.SphereGeometry(0.03,10,8);
+const hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+const hits=[];
+ITEMS.forEach(i=>{
+  const c=new THREE.Color(BUS[i.bus[0]].c);
+  i.mat=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0.35,transparent:true,opacity:1,roughness:0.4});
+  i.meshes=i.p.map((p,k)=>{const m=new THREE.Mesh(geos[i.t],i.mat);m.position.set(...p);scene.add(m);
+    const h=new THREE.Mesh(hitGeo,hitMat);h.position.set(...p);h.userData={id:i.id,k};scene.add(h);hits.push(h);return m});
+  i.wires=[];
+});
+// the remote controller is a separate handheld: draw it as a small pad
+byId.remote.meshes.forEach(m=>{m.geometry=new THREE.BoxGeometry(0.03,0.02,0.09)});
+
+/* wiring: wired links follow the limb and spine; wireless links are dashed */
+const wires=[];
+const SPINE=-0.02;
+function route(p,h){
+  const P=new THREE.Vector3(...p),H=new THREE.Vector3(...h),pts=[P];
+  const side=Math.sign(p[2])||1;
+  if(p[1]<0.66&&Math.abs(p[2])>0.05){pts.push(new THREE.Vector3(p[0]*0.4,(p[1]+0.69)/2,p[2]*0.95),new THREE.Vector3(0.0,0.69,0.08*side),new THREE.Vector3(SPINE,0.76,0.03*side))}
+  else if(Math.abs(p[2])>0.11&&p[1]>0.7){pts.push(new THREE.Vector3(Math.min(p[0],0.02),Math.max(p[1],0.9),0.147*side),new THREE.Vector3(0,1.07,0.1*side),new THREE.Vector3(SPINE,1.04,0.04*side))}
+  else if(p[0]>0.045||p[0]<-0.065){pts.push(new THREE.Vector3(p[0]*0.45,p[1],p[2]*0.6))}
+  pts.push(new THREE.Vector3(SPINE,Math.max(Math.min(pts[pts.length-1].y,1.13),0.76),0),new THREE.Vector3(SPINE,H.y,0),H);
+  const clean=pts.filter((v,k)=>k===0||v.distanceTo(pts[k-1])>0.004);
+  return new THREE.CatmullRomCurve3(clean,false,'centripetal');
+}
+ITEMS.filter(i=>i.hub).forEach(i=>{
+  const h=byId[i.hub].p[0],b=wireBus(i),wireless=i.bus.includes('wl')&&i.t==='rf';
+  i.p.forEach(p=>{
+    let m;
+    if(wireless){
+      const A=new THREE.Vector3(...p),B=new THREE.Vector3(...h),mid=A.clone().add(B).multiplyScalar(0.5);mid.y+=0.12;
+      const g=new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(A,mid,B).getPoints(40));
+      m=new THREE.Line(g,new THREE.LineDashedMaterial({color:BUS.wl.c,dashSize:0.025,gapSize:0.018,transparent:true,opacity:0.85}));m.computeLineDistances();
+    }else{
+      m=new THREE.Mesh(new THREE.TubeGeometry(route(p,h),64,0.0026,5,false),new THREE.MeshBasicMaterial({color:BUS[b].c,transparent:true,opacity:0.8}));
+    }
+    scene.add(m);const w={from:i.id,to:i.hub,bus:wireless?'wl':b,m};wires.push(w);i.wires.push(w);byId[i.hub].wires.push(w);
+  });
+});
+// pulsing range rings around the radios, to show they reach outside the body
+const rings=[];
+['bt','wifi'].forEach((id,k)=>{const p=byId[id].p[0];for(let r=0;r<2;r++){const m=new THREE.Mesh(new THREE.RingGeometry(0.03,0.033,40),
+  new THREE.MeshBasicMaterial({color:BUS.wl.c,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false}));m.position.set(...p);m.rotation.y=Math.PI/2;
+  m.userData={off:r*0.5+k*0.25,id};scene.add(m);rings.push(m)}});
+
+/* ---------- highlight & filters ---------- */
+let hot=null,pinned=null,anchor=null,flight=null;
+function apply(){
+  const rel=new Set();
+  if(hot){rel.add(hot);byId[hot].wires.forEach(w=>{rel.add(w.from);rel.add(w.to)})}
+  ITEMS.forEach(i=>{
+    const vis=visible(i);i.meshes.forEach(m=>{m.visible=vis;m.scale.setScalar(i.id===hot?1.7:1)});
+    i.mat.opacity=!hot||rel.has(i.id)?1:0.18;i.mat.emissiveIntensity=i.id===hot?0.9:0.35;
+  });
+  wires.forEach(w=>{w.m.visible=on[w.bus]&&visible(byId[w.from]);const mine=hot&&(w.from===hot||w.to===hot);w.m.material.opacity=!hot?0.75:mine?1:0.07;w.m.scale.setScalar(1)});
+  document.querySelectorAll('#list button,#entry button').forEach(b=>b.classList.toggle('act',b.dataset.id===hot));
+}
+function show(id,k,anc){
+  if(!id){hot=null;anchor=null;tip.classList.remove('on','pinned');renderer.domElement.classList.remove('hot');apply();return}
+  if(hot!==id)fillTip(byId[id]);
+  hot=id;anchor=anc||{id,k:k||0};tip.classList.add('on');renderer.domElement.classList.add('hot');apply();
+}
+tip.addEventListener('click',e=>{if(e.target.closest('.x')){pinned=null;show(null)}});
+$('#nets').addEventListener('click',e=>{const b=e.target.closest('.net');if(!b)return;on[b.dataset.b]=!on[b.dataset.b];b.setAttribute('aria-pressed',on[b.dataset.b]);
+  if(hot&&!visible(byId[hot])){pinned=null;show(null)}renderList();apply()});
+$('#q').addEventListener('input',renderList);
+$('#list').addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b&&!pinned)show(b.dataset.id)});
+$('#list').addEventListener('mouseleave',()=>{if(!pinned)show(null)});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pinned=b.dataset.id;show(pinned);tip.classList.add('pinned');flyTo(byId[pinned].p[0]);
+  if(matchMedia('(max-width:900px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+addEventListener('keydown',e=>{if(e.key==='Escape'){pinned=null;show(null)}});
+function pinFrom(id,scroll){byId[id].bus.forEach(k=>{if(!on[k]){on[k]=true;const n=document.querySelector(`.net[data-b="${k}"]`);n&&n.setAttribute('aria-pressed','true')}});renderList();
+  pinned=id;show(id);tip.classList.add('pinned');flyTo(byId[id].p[0]);
+  if(scroll||matchMedia('(max-width:900px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+document.querySelectorAll('.jump').forEach(b=>b.addEventListener('click',()=>pinFrom(b.dataset.id,true)));
+$('#entry').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
+  byId[id].bus.forEach(k=>{if(!on[k]){on[k]=true;const n=document.querySelector(`.net[data-b="${k}"]`);n&&n.setAttribute('aria-pressed','true')}});renderList();
+  pinned=id;show(id);tip.classList.add('pinned');flyTo(byId[id].p[0]);
+  if(matchMedia('(max-width:900px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+
+function flyTo(p){
+  controls.autoRotate=false;
+  const t=new THREE.Vector3(...p),dir=camera.position.clone().sub(controls.target).normalize();
+  flight={t0:performance.now(),ft:controls.target.clone(),fc:camera.position.clone(),tt:t,tc:t.clone().add(dir.multiplyScalar(1.75))};
+  if(reduce){controls.target.copy(flight.tt);camera.position.copy(flight.tc);flight=null}
+}
+
+/* ---------- pointer ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
+function pick(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+  const h=ray.intersectObjects(hits.filter(h=>visible(byId[h.userData.id])))[0];return h&&h.object.userData}
+const cv=renderer.domElement;
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||pinned||e.buttons)return;const r=cv.getBoundingClientRect(),h=pick(e);
+  if(h)show(h.id,h.k,{x:e.clientX-r.left,y:e.clientY-r.top});else if(hot)show(null)});
+cv.addEventListener('pointerleave',()=>{if(!pinned)show(null)});
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+cv.addEventListener('click',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const h=pick(e);
+  if(h){pinned=h.id;show(h.id,h.k);tip.classList.add('pinned')}else{pinned=null;show(null)}});
+
+/* ---------- loop ---------- */
+const v=new THREE.Vector3();
+function placeTip(){
+  if(!anchor||!tip.classList.contains('on'))return;
+  let x,y;const W=view.clientWidth,H=view.clientHeight;
+  if(anchor.x!=null){x=anchor.x;y=anchor.y}else{v.set(...byId[anchor.id].p[anchor.k]).project(camera);x=(v.x+1)/2*W;y=(1-v.y)/2*H}
+  const tw=tip.offsetWidth,th=tip.offsetHeight;
+  let lx=x+18,ly=y+18;
+  if(anchor.x==null){lx=x+44;ly=y-th/2;if(lx+tw>W-12)lx=x-tw-44}  // pinned to a 3D point: sit beside it, not on top of it
+  else{if(lx+tw>W-12)lx=x-tw-18;if(ly+th>H-12)ly=y-th-18}
+  if(lx<12)lx=12;if(ly<12)ly=12;if(ly+th>H-12)ly=Math.max(12,H-12-th);
+  tip.style.left=lx+'px';tip.style.top=ly+'px';
+}
+function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+  camera.position.setLength(Math.max(camera.position.length(),w<600?3.1:0));camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(view);size();
+function tick(now){
+  if(flight){const k=Math.min(1,(now-flight.t0)/700),e=k<.5?2*k*k:1-(-2*k+2)**2/2;controls.target.lerpVectors(flight.ft,flight.tt,e);camera.position.lerpVectors(flight.fc,flight.tc,e);if(k===1)flight=null}
+  controls.update();
+  if(!reduce)ITEMS.forEach(i=>{if(i.t==='rf'&&i.id!=='remote'&&i.id!==hot)i.meshes.forEach(m=>m.rotation.y=now/900)});
+  rings.forEach(m=>{const vis=on.wl&&(!hot||hot===m.userData.id);m.visible=vis;if(!vis)return;
+    const t=reduce?0.4:((now/1600+m.userData.off)%1);m.scale.setScalar(1+t*5);m.material.opacity=0.55*(1-t)});
+  renderer.render(scene,camera);placeTip();
+  raf=running?requestAnimationFrame(tick):0;
+}
+/* Only render while the viewer is on screen and the tab is visible, to save battery and GPU. */
+let raf=0,running=true,inView=true;
+function setRunning(){const r=inView&&!document.hidden;if(r===running)return;running=r;if(r&&!raf)raf=requestAnimationFrame(tick)}
+new IntersectionObserver(([e])=>{inView=e.isIntersecting;setRunning()}).observe(view);
+document.addEventListener('visibilitychange',setRunning);
+apply();raf=requestAnimationFrame(tick);
+}
+}
+</script>
+</body>
+</html>

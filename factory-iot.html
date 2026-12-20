@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1019">
+<meta name="description" content="An interactive 3D map of a factory's industrial IoT network: machines, their telemetry, HMI and motor controllers, and the Modbus, OPC UA, MQTT, HTTP and CAN links between them.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Smart factory IoT network explorer">
+<meta property="og:description" content="Hover any machine on a 3D factory floor to see its components and how they talk: Modbus, OPC UA, MQTT, HTTP and CAN.">
+<!-- Replace https://YOUR-SITE-URL with your published address (same as on index.html). -->
+<meta property="og:image" content="https://YOUR-SITE-URL/images/factory-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Smart factory IoT network explorer · Notes from my labs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1019'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='5' fill='none' stroke='%2354ddce'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='11' fill='%2354ddce' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1019;--bg2:#0d151f;--panel:#121d29;--ink:#e9f0f5;--ink2:#b4c2cd;--mute:#9aaab8;--dim:#8496a4;--line:#243442;--line2:#314656;--cyan:#54ddce;--sand:#f0cf9c;--lime:#cbef8a;
+  --modbus:#f2b134;--opcua:#4c8dff;--mqtt:#b07cff;--http:#3ccf7a;--can:#ff6b5e;
+  --sans:Manrope,system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--serif:'Instrument Serif',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--sans);font-weight:600;letter-spacing:-.03em;margin:0;line-height:1.1;text-wrap:balance}
+h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--cyan)}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+code{font:400 .9em var(--mono);color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:1rem;top:-100px;z-index:50;background:var(--cyan);color:#07141a;padding:.7rem 1rem;font-weight:700}.skip:focus{top:1rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1480px;margin:0 auto;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line2);border-radius:999px;font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap;transition:border-color .16s,color .16s}
+.back:hover{border-color:var(--cyan);color:var(--cyan)}
+.brand{display:flex;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.1em;color:var(--mute)}
+.mark{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--cyan);border-radius:8px;color:var(--cyan);font:500 11px var(--mono)}
+@media(max-width:600px){.brand span:last-child{display:none}}
+
+.top{padding:30px max(4vw,16px) 20px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;max-width:1480px;margin:0 auto}
+.eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:14px;font-weight:600;color:var(--sand)}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.7}
+.top h1{font-size:clamp(32px,4.2vw,54px)}
+.intro{margin:12px 0 0;color:var(--ink2);max-width:66ch;font-size:17px}
+.hint{font-size:14px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:14px 0 0;padding:0}
+.hint li{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg2)}
+.hint .icon{width:16px;height:16px;color:var(--cyan)}
+.hint b{color:var(--ink);font-weight:600}
+
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 max(4vw,16px) 20px;max-width:1480px;margin:0 auto}
+.viewer{position:relative;height:clamp(460px,76vh,860px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 30%,#16222f 0%,#0a1019 72%)}
+.viewer canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.viewer canvas.hot{cursor:pointer}
+.status{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;color:var(--mute);font-size:15px;pointer-events:none}
+.status::before{content:"";width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--cyan);animation:spin .8s linear infinite}
+.status.err::before{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mute);background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);padding:8px 12px;border-radius:10px;max-width:calc(100% - 24px);backdrop-filter:blur(6px)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:3px}
+.legend .shape{width:11px;height:11px;border-radius:50%;display:inline-block}
+.legend .sep{width:1px;height:14px;background:var(--line2)}
+.motion{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.motion button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:99px;border:1px solid var(--line2);background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer}
+.motion button:hover{border-color:var(--cyan);color:var(--cyan)}
+.motion .icon{width:16px;height:16px}
+
+.tip{position:absolute;left:0;top:0;width:min(340px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;box-shadow:0 18px 44px rgba(0,0,0,.45);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:3;max-height:calc(100% - 24px);overflow:auto}
+.tip.on{opacity:1;transform:none}
+.tip.pinned{pointer-events:auto}
+.tip h3{font-size:19px;margin-bottom:6px;padding-right:30px}
+.tip .sub{font:500 12px var(--mono);color:var(--sand);margin:-2px 0 8px;display:flex;align-items:center;gap:6px}
+.tip .sub .icon{width:14px;height:14px}
+.tip p{margin:0 0 8px;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.tip p.mute{font-size:13.5px;color:var(--mute)}
+.tip h4{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sand);margin:10px 0 5px;display:flex;align-items:center;gap:8px}
+.tip h4 .sim{font:500 10px var(--mono);letter-spacing:.04em;color:var(--dim);text-transform:none}
+.tip ul{margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--ink2)}
+.tip li{display:flex;gap:8px;align-items:center;padding:3px 0;flex-wrap:wrap}
+.tip li b{color:var(--ink);font-weight:600}
+.pchip{display:inline-flex;align-items:center;gap:6px;font:500 11.5px/1.5 var(--mono);padding:1px 9px 1px 7px;border-radius:99px;color:var(--ink);white-space:nowrap;border:1px solid color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.pchip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.cdot{width:10px;height:10px;border-radius:50%;flex:none}
+.live{display:grid;grid-template-columns:1fr auto;gap:2px 14px;font-size:13.5px;margin:0}
+.live dt{color:var(--mute)}.live dd{margin:0;font:500 13px var(--mono);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.tip .sec{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 10px;border-radius:9px;background:rgba(255,107,94,.07);border:1px solid rgba(255,107,94,.28);font-size:13px;color:var(--ink2);line-height:1.45}
+.tip .sec .icon{width:16px;height:16px;color:#ff8a7e;margin-top:1px}
+.tip .x{position:absolute;top:6px;right:6px;width:36px;height:36px;display:none;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer}
+.tip.pinned .x{display:grid}
+.tip .x:hover{background:var(--line);color:var(--ink)}
+.tip .hintline{font-size:12.5px;color:var(--dim);margin:10px 0 0}
+
+aside{background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;max-height:clamp(460px,76vh,860px)}
+aside h2{font-size:17px;margin-bottom:10px}
+.pad{padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.nets{display:flex;flex-wrap:wrap;gap:6px}
+.net{min-height:40px;border:1px solid var(--line);background:transparent;border-radius:99px;padding:4px 12px 4px 10px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:7px;color:var(--ink2);transition:border-color .16s,opacity .16s}
+.net:hover{border-color:var(--line2);color:var(--ink)}
+.net[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.net .d{width:10px;height:10px;border-radius:50%}
+.net small{color:var(--dim);font:500 12px var(--mono)}
+.search{width:100%;margin-top:12px;min-height:42px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.list{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}
+.list .grp{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sand);padding:10px 10px 4px}
+.list button{width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:8px 10px;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:0 9px;align-items:center}
+.list button:hover,.list button.act{background:var(--bg2)}
+.list .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);color:var(--ink2)}
+.list .ico .icon{width:15px;height:15px}
+.list .nm{font-weight:600;font-size:14.5px;color:var(--ink);line-height:1.3}
+.list .sb{display:block;font-size:12.5px;color:var(--dim);font-weight:400}
+.list .ok{color:var(--lime);display:flex}.list .ok .icon{width:16px;height:16px}
+.list .kids{list-style:none;margin:0 0 4px 22px;padding:0 0 0 12px;border-left:1px solid var(--line)}
+.list .kids button{padding:5px 10px;grid-template-columns:auto 1fr auto}
+.list .kids .nm{font-size:13.5px;font-weight:500;color:var(--ink2)}
+.empty{padding:16px;color:var(--mute);font-size:14px}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}aside{max-height:none}.list{max-height:440px}}
+@media(max-width:600px){.viewer{height:64vh;min-height:400px}.legend{display:none}.tip{width:calc(100% - 24px)}.motion button span{display:none}}
+
+.explain{max-width:1480px;margin:0 auto;padding:30px max(4vw,16px) 8px}
+.explain>h2{font-size:clamp(26px,3vw,38px);margin:0 0 8px}
+.explain>p.lede{color:var(--ink2);max-width:72ch;margin:0 0 22px;font-size:17px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+@media(min-width:1280px){.pcards{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.pcard{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column}
+.pcard h3{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.pcard h3::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.pcard .meta{font:500 12px var(--mono);color:var(--dim);margin:0 0 10px}
+.pcard p{margin:0 0 10px;font-size:14.5px;color:var(--ink2);line-height:1.55}
+.pcard .use{font-size:13.5px;color:var(--mute)}
+.pcard .risk{display:flex;gap:8px;font-size:13.5px;color:var(--ink2);padding:9px 10px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);margin:4px 0 12px;line-height:1.45}
+.pcard .risk .icon{width:16px;height:16px;color:#ff8a7e;margin-top:2px}
+.pcard button{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--ink2);font-size:13.5px;font-weight:600;cursor:pointer}
+.pcard button:hover{border-color:var(--c);color:var(--ink)}
+.pcard button .icon{width:16px;height:16px}
+.layers{margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;padding:0}
+.layer{border:1px dashed var(--line2);border-radius:14px;padding:16px 18px}
+.layer h3{font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+.layer h3 .icon{color:var(--sand)}
+.layer p{margin:0;font-size:14px;color:var(--mute);line-height:1.55}
+@media(max-width:900px){.layers{grid-template-columns:1fr}}
+.foot{max-width:1480px;margin:0 auto;padding:22px max(4vw,16px) 36px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center}
+.foot p{margin:0;max-width:86ch}
+.foot a{color:var(--cyan);font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+</style>
+</head>
+<body>
+<a class="skip" href="#viewer">Skip to the 3D factory</a>
+<nav class="bar" aria-label="Site">
+  <a class="back" href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Back to portfolio</a>
+  <a class="brand" href="index.html" aria-label="Notes from my labs, home"><span class="mark" aria-hidden="true">AI</span><span>notes from my labs</span></a>
+</nav>
+
+<header class="top">
+  <div>
+    <p class="eyebrow">Interactive lab · Industrial IoT</p>
+    <h1>Smart factory <em>network explorer</em></h1>
+    <p class="intro">A factory floor is a network of machines that each speak their own language. Hover a machine to see what it does and its live readings, hover its telemetry module, HMI or motor controller to see what they talk to, and follow the coloured links to see which protocol carries what.</p>
+    <ul class="hint" aria-label="Controls">
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /> <path d="M16.472 7.528A5 10 0 1 0 13 21.798" /> <path d="M21.798 11A10 5 0 1 0 19 15.57" /></svg><span><b>Drag</b> to orbit</span></li>
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /></svg><span><b>Scroll</b> to zoom</span></li>
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 17v5" /> <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></svg><span><b>Click</b> to pin a card</span></li>
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /> <line x1="22" x2="18" y1="12" y2="12" /> <line x1="6" x2="2" y1="12" y2="12" /> <line x1="12" x2="12" y1="6" y2="2" /> <line x1="12" x2="12" y1="22" y2="18" /></svg><span><b>Double-click</b> to fly to a machine</span></li>
+    </ul>
+  </div>
+  <div id="hud"></div>
+</header>
+
+<main class="wrap">
+  <section class="viewer" id="viewer" aria-label="3D model of a factory floor and its network">
+    <div class="status" id="status">Loading the factory…</div>
+    <div class="motion">
+      <button type="button" id="motionBtn" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" /></svg><span>Pause traffic</span></button>
+      <button type="button" id="homeBtn" aria-label="Reset the view"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg><span>Reset view</span></button>
+    </div>
+    <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <aside>
+    <div class="pad">
+      <h2>Protocols</h2>
+      <div class="nets" id="nets" aria-label="Show or hide a protocol"></div>
+      <input class="search" id="q" type="search" placeholder="Search machines and parts" aria-label="Search machines, components and infrastructure">
+    </div>
+    <ul class="list" id="list"></ul>
+  </aside>
+</main>
+
+<section class="explain" aria-labelledby="explain-title">
+  <h2 id="explain-title">Five protocols, <em>one floor</em></h2>
+  <p class="lede">Each protocol here exists for a reason: some are fast and simple, some carry rich structured data, some cross the internet. Here’s what each one does on this floor, and the security trade-off it brings.</p>
+  <ul class="pcards" id="pcards"></ul>
+  <ul class="layers">
+    <li class="layer"><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 10.27 7 3.34" /> <path d="m11 13.73-4 6.93" /> <path d="M12 22v-2" /> <path d="M12 2v2" /> <path d="M14 12h8" /> <path d="m17 20.66-1-1.73" /> <path d="m17 3.34-1 1.73" /> <path d="M2 12h2" /> <path d="m20.66 17-1.73-1" /> <path d="m20.66 7-1.73 1" /> <path d="m3.34 17 1.73-1" /> <path d="m3.34 7 1.73 1" /> <circle cx="12" cy="12" r="2" /> <circle cx="12" cy="12" r="8" /></svg>Inside each machine</h3><p>The HMI talks to its motor controller over a fieldbus: Modbus RTU on RS-485 for most machines, CAN (CANopen) for the robot and the AGV, where many drives need fast, deterministic messages.</p></li>
+    <li class="layer"><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="16" y="16" width="6" height="6" rx="1" /> <rect x="2" y="16" width="6" height="6" rx="1" /> <rect x="9" y="2" width="6" height="6" rx="1" /> <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /> <path d="M12 12V8" /></svg>Across the floor</h3><p>Machines report state and alarms to SCADA over OPC UA, telemetry modules publish sensor data to the MQTT broker, and a legacy compressor is polled over Modbus TCP by the edge gateway.</p></li>
+    <li class="layer"><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></svg>Out to the cloud</h3><p>Only the broker and the dashboards cross the firewall: selected MQTT topics are bridged to the cloud over TLS, and engineers view dashboards over HTTPS. Nothing on the floor is reachable from outside.</p></li>
+  </ul>
+</section>
+
+<footer class="foot">
+  <p>An illustrative factory, not a specific site. Machine readings are simulated. The layout follows a common pattern: fieldbuses inside machines, OPC UA and MQTT on the plant network, and a single firewalled path to the cloud.</p>
+  <a href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a>
+</footer>
+
+<script src="labs-progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+'use strict';
+const ICON={"x": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /></svg>", "map-pin": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" /></svg>", "shield-alert": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"M12 8v4\" /> <path d=\"M12 16h.01\" /></svg>", "eye": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" /></svg>", "circle-check": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" /></svg>", "pause": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /> <rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /></svg>", "play": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" /></svg>", "activity": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" /></svg>", "monitor": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" /> <line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\" /> <line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\" /></svg>", "cog": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M11 10.27 7 3.34\" /> <path d=\"m11 13.73-4 6.93\" /> <path d=\"M12 22v-2\" /> <path d=\"M12 2v2\" /> <path d=\"M14 12h8\" /> <path d=\"m17 20.66-1-1.73\" /> <path d=\"m17 3.34-1 1.73\" /> <path d=\"M2 12h2\" /> <path d=\"m20.66 17-1.73-1\" /> <path d=\"m20.66 7-1.73 1\" /> <path d=\"m3.34 17 1.73-1\" /> <path d=\"m3.34 7 1.73 1\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"8\" /></svg>", "bot": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 8V4H8\" /> <rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\" /> <path d=\"M2 14h2\" /> <path d=\"M20 14h2\" /> <path d=\"M15 13v2\" /> <path d=\"M9 13v2\" /></svg>", "route": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <circle cx=\"6\" cy=\"5\" r=\"3\" /></svg>", "box": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\" /> <path d=\"m3.3 7 8.7 5 8.7-5\" /> <path d=\"M12 22V12\" /></svg>", "gauge": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m12 14 4-4\" /> <path d=\"M3.34 19a10 10 0 1 1 17.32 0\" /></svg>", "truck": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /> <path d=\"M15 18H9\" /> <path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /> <circle cx=\"17\" cy=\"18\" r=\"2\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" /></svg>", "network": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\" /> <path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\" /> <path d=\"M12 12V8\" /></svg>", "wifi": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 20h.01\" /> <path d=\"M2 8.82a15 15 0 0 1 20 0\" /> <path d=\"M5 12.859a10 10 0 0 1 14 0\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" /></svg>", "server": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\" ry=\"2\" /> <rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" ry=\"2\" /> <line x1=\"6\" x2=\"6.01\" y1=\"6\" y2=\"6\" /> <line x1=\"6\" x2=\"6.01\" y1=\"18\" y2=\"18\" /></svg>", "router": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" /> <path d=\"M6.01 18H6\" /> <path d=\"M10.01 18H10\" /> <path d=\"M15 10v4\" /> <path d=\"M17.84 7.17a4 4 0 0 0-5.66 0\" /> <path d=\"M20.66 4.34a8 8 0 0 0-11.31 0\" /></svg>", "radio-tower": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\" /> <path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\" /> <circle cx=\"12\" cy=\"9\" r=\"2\" /> <path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\" /> <path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\" /> <path d=\"M9.5 18h5\" /> <path d=\"m8 22 4-11 4 11\" /></svg>", "laptop": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\" /> <path d=\"M20.054 15.987H3.946\" /></svg>", "shield": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /></svg>", "cloud": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9\" /></svg>"};
+const ic=(n,c)=>(ICON[n]||'').replace('<svg ','<svg class="'+(c||'icon')+'" ');
+const LPX=window.LabsProgress;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= data ================= */
+const PROTO={
+  modbus:{n:'Modbus',c:'#f2b134',t:'RS-485 serial (RTU) or TCP port 502',
+    d:'A simple request/response protocol from 1979: a master reads and writes numbered registers on a slave device. Still everywhere because almost every drive, meter and controller speaks it.',
+    use:'HMIs set drive speeds over Modbus RTU; the edge gateway polls the legacy compressor over Modbus TCP.',
+    sec:'No authentication or encryption. Anyone who can reach the bus or port 502 can read or write registers, including setpoints.'},
+  opcua:{n:'OPC UA',c:'#4c8dff',t:'TCP port 4840 (opc.tcp)',
+    d:'A structured, self-describing industrial data model: machines expose tags, alarms and methods that clients browse and subscribe to.',
+    use:'Machines report state, alarms and part counts to SCADA; the edge gateway subscribes to SCADA.',
+    sec:'Has built-in security (signing, encryption, certificates), but it’s often left on the “None” security mode or with untrusted certificates auto-accepted.'},
+  mqtt:{n:'MQTT',c:'#b07cff',t:'TCP port 1883, or 8883 with TLS',
+    d:'A lightweight publish/subscribe protocol: devices publish to topics on a broker, and anyone subscribed gets the messages. Ideal for many small sensors.',
+    use:'Telemetry modules publish vibration, temperature and energy data; the broker bridges selected topics to the cloud.',
+    sec:'Brokers left on 1883 without authentication let anyone subscribe to “#” (every topic) or publish fake readings. Use TLS, credentials and per-topic access control.'},
+  http:{n:'HTTP',c:'#3ccf7a',t:'TCP port 80, or 443 with TLS (HTTPS)',
+    d:'The web’s protocol, used here for browser-based HMIs, dashboards and REST APIs.',
+    use:'Engineers open web HMIs and cloud dashboards; the fleet manager sends missions to the AGV over a REST API.',
+    sec:'Embedded web servers on machines often ship with default passwords and plain HTTP. Every web interface is a login page an attacker can try.'},
+  can:{n:'CAN',c:'#ff6b5e',t:'Two-wire bus, no IP (CANopen on top)',
+    d:'A robust broadcast bus from the automotive world. Every node sees every message, and messages are prioritised by ID, so motion commands arrive with predictable timing.',
+    use:'Inside the welding robot and the AGV, the controller drives several motor controllers over CANopen.',
+    sec:'No sender authentication: any node on the bus can send any ID. Physical access to the bus means control of the motors.'}
+};
+const CT={tel:{n:'Telemetry module',c:'#54ddce',icon:'activity'},hmi:{n:'HMI',c:'#f0cf9c',icon:'monitor'},mc:{n:'Motor controller',c:'#e6edf5',icon:'cog'}};
+
+// metres. x = along the hall, y = up, z = across the hall (+z towards the aisle and control room)
+const MACHINES=[
+ {id:'cnc',n:'CNC machining centre',zone:'Production line',pos:[-6,0,-3.2],box:[2.4,2.2,1.8],icon:'cog',
+  d:'Mills raw aluminium blocks into housings. The first and slowest station on the line, so its uptime sets the pace for everything else.',
+  live:[['Spindle speed','rpm',11800,12400,0],['Spindle temp','°C',38,46,1],['Vibration','mm/s',1.2,2.8,1],['Parts today','',214,214,0,'count']],
+  c:{tel:{p:[0.9,2.35,0.3],d:'A clip-on sensor module with a vibration sensor and thermocouple on the spindle. Spots bearing wear weeks before a breakdown.'},
+     hmi:{p:[1.35,1.4,0.75],d:'The operator touch panel. It also hosts the machine’s OPC UA server, exposing state, alarms and part counts.'},
+     mc:{p:[-0.9,0.7,0.95],d:'Servo drive for the spindle and three axes. Receives speed and position setpoints from the HMI.'}}},
+ {id:'weld',n:'Robotic welding cell',zone:'Production line',pos:[-1.4,0,-3.2],box:[3,2.4,2.6],icon:'bot',
+  d:'A six-axis robot arm that welds brackets onto the housings inside a fenced safety cell.',
+  live:[['Weld current','A',182,196,0],['Wire feed','m/min',7.6,8.4,1],['Cycle time','s',41,44,1],['Arc on','%',61,68,0]],
+  c:{tel:{p:[1.25,2.5,1.1],d:'Monitors weld current, voltage and wire feed for every seam, so bad welds are flagged before parts move on.'},
+     hmi:{p:[1.55,1.3,1.35],d:'The cell controller’s teach pendant and panel. It runs the weld programs and reports to SCADA over OPC UA.'},
+     mc:{p:[-0.6,0.45,0.2],d:'Six joint drives in the robot base, commanded by the controller over CANopen with millisecond timing.'}}},
+ {id:'conv',n:'Conveyor line',zone:'Production line',pos:[-1,0,0.55],box:[10,0.95,1],icon:'route',
+  d:'Carries parts between stations. If it stops, the whole line stops, so jam detection matters.',
+  live:[['Belt speed','m/s',0.42,0.48,2],['Motor load','%',54,63,0],['Parts per hour','',118,126,0],['Jams today','',1,1,0,'count']],
+  c:{tel:{p:[2,1.15,0.55],d:'Reads belt speed, photo-eye jam sensors and motor current, and publishes them every second.'},
+     hmi:{p:[-4.6,1.2,0.65],d:'A small line panel that starts and stops the conveyor and shows jam alarms. Talks OPC UA to SCADA.'},
+     mc:{p:[4.75,0.55,-0.1],d:'A variable-frequency drive (VFD) on the belt motor. The HMI sets its speed over Modbus RTU.'}}},
+ {id:'pack',n:'Packaging machine',zone:'Production line',pos:[4.2,0,-3.2],box:[2.6,2.3,2],icon:'box',
+  d:'Boxes finished housings, prints labels and palletises them. It has its own web HMI for changing product recipes.',
+  live:[['Boxes per min','',11,13,0],['Label printer','',0,0,0,'ok'],['Film tension','N',44,49,0],['Recipe','',0,0,0,'recipe']],
+  c:{tel:{p:[0.9,2.45,0.4],d:'Counts boxes, checks label scans and logs film tension for quality reports.'},
+     hmi:{p:[1.4,1.35,0.85],d:'Touch panel with a built-in web server, so engineers can change recipes from a browser. Also reports to SCADA over OPC UA.'},
+     mc:{p:[-1,0.6,1.05],d:'Servo drive for the indexing table, set over Modbus RTU.'}}},
+ {id:'comp',n:'Air compressor',zone:'Utilities',pos:[-8,0,4],box:[2.4,1.7,1.6],icon:'gauge',
+  d:'Supplies compressed air to the whole floor. A 2009 model, so it only speaks Modbus: a typical legacy device on a modern network.',
+  live:[['Line pressure','bar',7.1,7.5,1],['Motor temp','°C',62,69,0],['Run hours','h',41206,41206,0,'count'],['Energy now','kW',18,23,1]],
+  c:{tel:{p:[0.6,1.95,0.3],d:'A retrofitted energy meter with an IoT module, publishing power use over MQTT.'},
+     hmi:{p:[1.3,1.05,0.5],d:'The compressor’s controller. It has no OPC UA, so the edge gateway polls it over Modbus TCP.'},
+     mc:{p:[-0.8,0.5,0.85],d:'Soft starter and drive for the compressor motor, controlled over Modbus RTU.'}}},
+ {id:'agv',n:'AGV (autonomous mobile robot)',zone:'Aisle',pos:[-2,0,3.1],box:[1.3,0.9,0.9],icon:'truck',mobile:true,
+  d:'Drives finished pallets from packaging to the dock. It’s on Wi-Fi, so it’s the one machine with no cable to the network.',
+  live:[['Battery','%',71,74,0],['Speed','m/s',0.9,1.1,1],['Mission','',0,0,0,'mission'],['Obstacles seen','',0,2,0]],
+  c:{tel:{p:[0.2,0.82,0],d:'Publishes position, battery and obstacle data over MQTT on the plant Wi-Fi.'},
+     hmi:{p:[-0.45,0.62,0.32],d:'The onboard controller and screen. Receives missions from the fleet manager over a REST API.'},
+     mc:{p:[0.45,0.22,0.36],d:'Two wheel drives commanded over CANopen by the onboard controller.'}}}
+];
+const INFRA=[
+ {id:'switch',n:'Industrial Ethernet switch',icon:'network',p:[1.5,4.15,-0.8],
+  d:'The core switch on the cable tray. Every wired link on the floor passes through it.',
+  sec:'On a flat network, every device can reach every other one. Separating machines into VLANs or zones limits how far an intruder can move.'},
+ {id:'ap',n:'Wi-Fi access point',icon:'wifi',p:[-1,4.6,3.2],
+  d:'Ceiling access point that connects the AGV to the plant network.',
+  sec:'Wireless reaches beyond the walls. Use WPA2/WPA3-Enterprise and keep the AGV network separate from guest Wi-Fi.'},
+ {id:'scada',n:'SCADA server',icon:'server',p:[8,1.5,1.45],
+  d:'Collects state and alarms from every machine over OPC UA and shows the whole line to operators in the control room.',
+  sec:'A high-value target: it can see and often command every machine. Keep it off the internet and patched.'},
+ {id:'edge',n:'Edge gateway',icon:'router',p:[8.8,1.5,1.45],
+  d:'Translates between worlds: polls Modbus devices, subscribes to OPC UA and republishes data as MQTT. Also runs the AGV fleet manager.',
+  sec:'Gateways bridge networks, so a compromised gateway can talk to both sides. Restrict what it may write to.'},
+ {id:'broker',n:'MQTT broker',icon:'radio-tower',p:[9.6,1.5,1.45],
+  d:'The hub for all telemetry: sensors publish to topics, and SCADA, the historian and the cloud bridge subscribe.',
+  sec:'Require TLS and credentials, and limit which clients can subscribe to which topics.'},
+ {id:'eng',n:'Engineering workstation',icon:'laptop',p:[7.6,1,4.6],
+  d:'Where engineers change recipes, view dashboards and update machine programs.',
+  sec:'If phishing lands here, the attacker inherits an engineer’s access. Keep email and browsing off this machine.'},
+ {id:'fw',n:'Firewall (IT/OT boundary)',icon:'shield',p:[10,3,3.5],
+  d:'The only way in or out of the plant network. It allows outbound MQTT over TLS to the cloud and HTTPS for dashboards, and blocks everything inbound.',
+  sec:'Every rule is a door. Review them, and never forward Modbus or OPC UA ports to the internet.'},
+ {id:'cloud',n:'Cloud IIoT platform',icon:'cloud',p:[10.6,7.7,-1.8],
+  d:'Stores telemetry history and runs dashboards and predictive-maintenance models across sites.',
+  sec:'Cloud accounts become a path back into the plant if the bridge accepts commands. Keep the cloud link read-only.'}
+];
+// links: from → to, protocol, what it carries. Internal links stay inside a machine.
+const LINKS=[
+ ['cnc-hmi','cnc-mc','modbus','Spindle and axis setpoints (RTU)'],
+ ['cnc-hmi','scada','opcua','Machine state, alarms, part counts'],
+ ['cnc-tel','broker','mqtt','Vibration and spindle temperature, every second'],
+ ['weld-hmi','weld-mc','can','Joint drive commands (CANopen)'],
+ ['weld-hmi','scada','opcua','Weld program, cycle status, alarms'],
+ ['weld-tel','broker','mqtt','Weld current and wire feed per seam'],
+ ['conv-hmi','conv-mc','modbus','VFD speed setpoint (RTU)'],
+ ['conv-hmi','scada','opcua','Running state and jam alarms'],
+ ['conv-tel','broker','mqtt','Belt speed, jam sensors, throughput'],
+ ['pack-hmi','pack-mc','modbus','Servo indexing (RTU)'],
+ ['pack-hmi','scada','opcua','Box counts and alarms'],
+ ['pack-tel','broker','mqtt','Label scans and film tension'],
+ ['eng','pack-hmi','http','Engineers change recipes in the web HMI'],
+ ['comp-hmi','comp-mc','modbus','Motor start and load control (RTU)'],
+ ['edge','comp-hmi','modbus','Pressure and run hours, polled on port 502 (TCP)'],
+ ['comp-tel','broker','mqtt','Energy use from the retrofitted meter'],
+ ['agv-hmi','agv-mc','can','Wheel drive commands (CANopen)'],
+ ['agv-tel','broker','mqtt','Position, battery, obstacles (over Wi-Fi)'],
+ ['edge','agv-hmi','http','Fleet manager sends missions over REST (Wi-Fi)'],
+ ['scada','edge','opcua','Edge gateway subscribes to SCADA tags'],
+ ['edge','broker','mqtt','OPC UA and Modbus data republished as topics'],
+ ['broker','cloud','mqtt','Selected topics bridged out over TLS (8883)'],
+ ['cloud','eng','http','Dashboards over HTTPS'],
+ ['eng','scada','http','SCADA web client']
+].map(([from,to,p,what],k)=>({id:'l'+k,from,to,p,what}));
+
+/* ---------- derived lookups ---------- */
+const COMPS=[];MACHINES.forEach(m=>Object.entries(m.c).forEach(([t,c])=>COMPS.push(Object.assign(c,{id:m.id+'-'+t,t,m,n:CT[t].n}))));
+const NODE={};MACHINES.forEach(m=>NODE[m.id]=m);COMPS.forEach(c=>NODE[c.id]=c);INFRA.forEach(n=>NODE[n.id]=n);
+const nameOf=id=>{const n=NODE[id];return n.m?`${n.m.n.split(' (')[0]} · ${n.n}`:n.n};
+const machineOf=id=>{const n=NODE[id];if(!n)return null;return n.m?n.m.id:MACHINES.includes(n)?n.id:null};
+LINKS.forEach(l=>{l.internal=NODE[l.from].m&&NODE[l.to].m&&NODE[l.from].m===NODE[l.to].m;l.wifi=[l.from,l.to].some(x=>x.startsWith('agv-'))&&!l.internal});
+const linksOf=id=>LINKS.filter(l=>l.from===id||l.to===id||(MACHINES.includes(NODE[id])&&(machineOf(l.from)===id||machineOf(l.to)===id)));
+const on=Object.fromEntries(Object.keys(PROTO).map(k=>[k,true]));
+
+/* ---------- live (simulated) readings ---------- */
+const MISSIONS_AGV=['Pallet 118 → dock 2','Return to charger','Pallet 119 → dock 1'];
+function reading(m,row,k){const [name,unit,lo,hi,dp,kind]=row;
+  if(kind==='ok')return 'OK';if(kind==='recipe')return 'HSG-200';if(kind==='mission')return MISSIONS_AGV[Math.floor(Date.now()/9000)%3];
+  if(kind==='count'){const base=lo+Math.floor((Date.now()/1000)%3600/(name.startsWith('Run')?3600:30));return base.toLocaleString('en-GB')+(unit?' '+unit:'')}
+  const t=Date.now()/1000,v=lo+(hi-lo)*(0.5+0.35*Math.sin(t*0.7+k*1.9+m.id.length)+0.15*Math.sin(t*2.3+k));
+  return v.toFixed(dp)+(unit?' '+unit:'')}
+
+/* ================= side panel ================= */
+const $=s=>document.querySelector(s);
+$('#legend').innerHTML=Object.values(PROTO).map(p=>`<span><i style="background:${p.c}"></i>${p.n}</span>`).join('')+'<span class="sep"></span>'+
+  Object.values(CT).map(t=>`<span><span class="shape" style="background:${t.c}"></span>${t.n}</span>`).join('');
+$('#nets').innerHTML=Object.entries(PROTO).map(([k,p])=>`<button class="net" type="button" data-p="${k}" aria-pressed="true"><span class="d" style="background:${p.c}"></span>${p.n}<small>${LINKS.filter(l=>l.p===k).length}</small></button>`).join('');
+$('#pcards').innerHTML=Object.entries(PROTO).map(([k,p])=>`<li class="pcard" style="--c:${p.c}"><h3>${p.n}</h3><p class="meta">${esc(p.t)}</p><p>${esc(p.d)}</p><p class="use"><b>On this floor:</b> ${esc(p.use)}</p><div class="risk">${ic('shield-alert')}<span>${esc(p.sec)}</span></div><button type="button" data-only="${k}">${ic('eye')}Show only ${p.n}</button></li>`).join('');
+const seen=()=>LPX?LPX.seen('factory'):[];
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase(),s=seen(),hit=t=>!q||t.toLowerCase().includes(q);
+  const ok=id=>s.includes(id)?`<span class="ok" title="Inspected">${ic('circle-check')}</span>`:'<span></span>';
+  let h='<li class="grp">Machines</li>';
+  MACHINES.forEach(m=>{const kids=COMPS.filter(c=>c.m===m&&(hit(c.n+' '+m.n)||hit(c.d)));if(!hit(m.n+' '+m.zone+' '+m.d)&&!kids.length)return;
+    h+=`<li><button type="button" data-id="${m.id}"><span class="ico">${ic(m.icon)}</span><span class="nm">${esc(m.n)}<span class="sb">${esc(m.zone)}</span></span>${ok(m.id)}</button>
+    <ul class="kids">${(q?kids:COMPS.filter(c=>c.m===m)).map(c=>`<li><button type="button" data-id="${c.id}"><span class="cdot" style="background:${CT[c.t].c}"></span><span class="nm">${CT[c.t].n}</span>${ok(c.id)}</button></li>`).join('')}</ul></li>`});
+  const inf=INFRA.filter(n=>hit(n.n+' '+n.d));
+  if(inf.length)h+='<li class="grp">Network and IT</li>'+inf.map(n=>`<li><button type="button" data-id="${n.id}"><span class="ico">${ic(n.icon)}</span><span class="nm">${esc(n.n)}</span>${ok(n.id)}</button></li>`).join('');
+  $('#list').innerHTML=h.includes('data-id')?h:'<li class="empty">Nothing matches.</li>';
+}
+renderList();
+LPX&&LPX.mountHud($('#hud'),{href:'components.html#vehicle',label:'Open missions and badges'});
+
+const tip=$('#tip');
+const pchip=k=>`<span class="pchip" style="--c:${PROTO[k].c}">${PROTO[k].n}</span>`;
+const linkRow=(l,self)=>{const other=l.from===self||machineOf(l.from)===self?l.to:l.from,dir=l.from===self||machineOf(l.from)===self?'→':'←';
+  return `<li>${pchip(l.p)}<span>${dir} <b>${esc(nameOf(other))}</b></span></li>`};
+function machineTip(m){
+  const comps=COMPS.filter(c=>c.m===m);
+  return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><h3>${esc(m.n)}</h3><p class="sub">${ic('map-pin')}${esc(m.zone)}</p><p>${esc(m.d)}</p>
+  <h4>Components</h4><ul>${comps.map(c=>`<li><span class="cdot" style="background:${CT[c.t].c}"></span><b>${CT[c.t].n}</b>${[...new Set(linksOf(c.id).map(l=>l.p))].map(pchip).join('')}</li>`).join('')}</ul>
+  <h4>Live readings <span class="sim">simulated</span></h4><dl class="live" id="live">${liveHtml(m)}</dl>
+  <p class="hintline">${tip.classList.contains('pinned')?'':'Click to pin · double-click to fly to it'}</p>`}
+const liveHtml=m=>m.live.map((r,k)=>`<dt>${esc(r[0])}</dt><dd>${esc(reading(m,r,k))}</dd>`).join('');
+function compTip(c){const ls=linksOf(c.id);
+  return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><h3>${esc(CT[c.t].n)}</h3><p class="sub">${ic(c.m.icon)}${esc(c.m.n)}</p><p>${esc(c.d)}</p>
+  <h4>Talks to</h4><ul>${ls.map(l=>linkRow(l,c.id)).join('')}</ul>`}
+function infraTip(n){const ls=linksOf(n.id);
+  return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><h3>${esc(n.n)}</h3><p>${esc(n.d)}</p>
+  ${ls.length?`<h4>Connections</h4><ul>${ls.map(l=>linkRow(l,n.id)).join('')}</ul>`:''}<div class="sec">${ic('shield-alert')}<span>${esc(n.sec)}</span></div>`}
+function linkTip(l){const p=PROTO[l.p];
+  return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><h3>${esc(l.what)}</h3><div style="margin-bottom:8px">${pchip(l.p)}</div>
+  <p><b style="color:var(--ink)">${esc(nameOf(l.from))}</b> → <b style="color:var(--ink)">${esc(nameOf(l.to))}</b></p><p class="mute">${esc(p.t)}${l.wifi?' · over plant Wi-Fi':l.internal?' · inside the machine':' · via the floor switch'}</p>
+  <div class="sec">${ic('shield-alert')}<span>${esc(p.sec)}</span></div>`}
+function tipFor(id){if(id.startsWith('l')&&LINKS.find(l=>l.id===id))return linkTip(LINKS.find(l=>l.id===id));const n=NODE[id];return MACHINES.includes(n)?machineTip(n):n.m?compTip(n):infraTip(n)}
+
+if(!window.THREE||!THREE.OrbitControls){$('#status').textContent='The 3D library could not load. Check your connection and reload.';$('#status').classList.add('err')}
+else{
+/* ================= scene ================= */
+const view=$('#viewer');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+view.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,0.1,200);
+const HOME={pos:new THREE.Vector3(5.2,14,23.5),target:new THREE.Vector3(2,0.8,-0.2)};
+camera.position.copy(HOME.pos);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.copy(HOME.target);controls.enableDamping=true;controls.minDistance=3;controls.maxDistance=62;controls.maxPolarAngle=Math.PI*0.49;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let traffic=!reduce;
+controls.addEventListener('start',()=>{flight=null});
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(6,14,8);scene.add(sun);
+
+/* materials */
+const shell=(c,o)=>new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide,roughness:0.5,metalness:0.2});
+const edge=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o});
+const M={wall:shell(0x9fb3c8,0.05),wallE:edge(0x6f8399,0.45),mach:shell(0xa9bccd,0.16),machE:edge(0x9fb6cc,0.6),dark:shell(0x1a2836,0.5),glass:shell(0x54ddce,0.05),glassE:edge(0x54ddce,0.3),tray:shell(0x8a9bb0,0.22),trayE:edge(0x8a9bb0,0.35)};
+const machineMats=[];
+function box(w,h,d,p,mat,em,parent,rot){const g=new THREE.BoxGeometry(w,h,d),o=new THREE.Group();const me=new THREE.Mesh(g,mat);o.add(me);if(em)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),em));o.position.set(...p);if(rot)o.rotation.set(...rot);(parent||scene).add(o);return o}
+function cyl(r1,r2,h,p,mat,em,parent,rot,seg){const g=new THREE.CylinderGeometry(r1,r2,h,seg||24),o=new THREE.Group();o.add(new THREE.Mesh(g,mat));if(em)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,30),em));o.position.set(...p);if(rot)o.rotation.set(...rot);(parent||scene).add(o);return o}
+
+/* ---------- building ---------- */
+const W=22,Dp=14,H=5;
+{const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,Dp),new THREE.MeshStandardMaterial({color:0x101a24,roughness:0.95}));fl.rotation.x=-Math.PI/2;scene.add(fl);
+ const grid=new THREE.GridHelper(22,22,0x2c4252,0x1e2d3a);grid.position.y=0.005;grid.scale.z=Dp/W;scene.add(grid);
+ // walls: back and left walls drawn faintly, outline of the whole hall
+ const hall=new THREE.BoxGeometry(W,H,Dp);const outline=new THREE.LineSegments(new THREE.EdgesGeometry(hall),M.wallE);outline.position.y=H/2;scene.add(outline);
+ [[0,H/2,-Dp/2,W,H,0.05],[-W/2,H/2,0,0.05,H,Dp]].forEach(([x,y,z,w,h,d])=>box(w,h,d,[x,y,z],M.wall,null));
+ // columns and roof trusses
+ const colM=shell(0xa9bccd,0.08),colE=edge(0x6f8399,0.3);
+ for(let x=-W/2;x<=W/2+0.01;x+=W/4){[-Dp/2,Dp/2].forEach(z=>box(0.22,H,0.22,[x,H/2,z],z>0?colM:M.mach,z>0?colE:M.wallE));
+   const pts=[new THREE.Vector3(x,H,-Dp/2),new THREE.Vector3(x,H+1.3,0),new THREE.Vector3(x,H,Dp/2)];scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),M.wallE))}
+ [[-Dp/2,H],[0,H+1.3],[Dp/2,H]].forEach(([z,y])=>scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-W/2,y,z),new THREE.Vector3(W/2,y,z)]),M.wallE)));
+ // control room (glass)
+ const cr=box(3.8,2.8,5.4,[8.1,1.4,3.6],M.glass,M.glassE);
+ box(0.9,0.75,0.6,[7.6,0.38,4.6],M.mach,M.machE);                   // desk
+ box(2.6,2,0.7,[8.8,1,1.3],M.dark,M.machE);                          // server rack row
+ // safety-yellow aisle lines
+ const ym=new THREE.MeshBasicMaterial({color:0xd9b84a,transparent:true,opacity:0.55});
+ [[-1,2.2],[-1,4.3]].forEach(([x,z])=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(13,0.08),ym);s.rotation.x=-Math.PI/2;s.position.set(x,0.01,z);scene.add(s)});
+ // floor zone labels
+ const label=(txt,x,z,w)=>{const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');g.font='600 30px "DM Mono", monospace';g.fillStyle='rgba(159,182,204,0.55)';g.textBaseline='middle';g.fillText(txt,8,32);
+   const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/8),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,0.02,z);scene.add(m)};
+ label('PRODUCTION LINE',-6.6,-5.4,5.2);label('AISLE',-1.2,4.95,3);label('UTILITIES',-9.3,6.2,3.6);label('CONTROL ROOM',7.5,5.9,3.2);
+ // cable trays: main run along the hall, drops to each machine row and into the control room
+ const TRAY_Y=4.05;
+ [[0,TRAY_Y,-0.8,19,0.06,0.5],[8.95,TRAY_Y,2.2,0.5,0.06,6.1],[-6,TRAY_Y,-2,0.5,0.06,2.4],[-1.4,TRAY_Y,-2,0.5,0.06,2.4],[4.2,TRAY_Y,-2,0.5,0.06,2.4],[-8,TRAY_Y,1.6,0.5,0.06,4.8]].forEach(([x,y,z,w,h,d])=>box(w,h,d,[x,y,z],M.tray,M.trayE));
+}
+
+/* ---------- machines (simple phantom shapes) ---------- */
+const mGroups={};
+function machineShell(m){const g=new THREE.Group();g.position.set(...m.pos);scene.add(g);mGroups[m.id]=g;const mm=shell(0xa9bccd,0.16),me=edge(0x9fb6cc,0.6),md=shell(0x1a2836,0.5);m.mats=[mm,me,md];
+  const B=(w,h,d,p,mat,em,rot)=>box(w,h,d,p,mat||mm,em===undefined?me:em,g,rot),Cy=(a,b,h,p,rot,seg)=>cyl(a,b,h,p,mm,me,g,rot,seg);
+  if(m.id==='cnc'){B(2.4,1.9,1.8,[0,0.95,0]);B(1.2,0.8,0.05,[0.2,1.2,0.91],md,null);B(0.5,0.7,0.5,[-0.6,2.25,-0.3]);Cy(0.12,0.12,0.5,[-0.6,1.65,-0.3])}
+  if(m.id==='weld'){B(3,2.2,2.6,[0,1.1,0],shell(0xf0cf9c,0.03),edge(0xf0cf9c,0.35));B(1.4,0.8,1,[0.5,0.4,-0.6]);
+    Cy(0.32,0.38,0.35,[-0.6,0.18,0.2]);const arm=new THREE.Group();arm.position.set(-0.6,0.35,0.2);g.add(arm);
+    const a1=cyl(0.11,0.13,1.1,[0,0.55,0],mm,me,arm);const el=new THREE.Group();el.position.set(0,1.1,0);el.rotation.z=-1.1;arm.add(el);cyl(0.09,0.1,1,[0,0.5,0],mm,me,el);
+    const wr=new THREE.Group();wr.position.set(0,1,0);wr.rotation.z=-0.9;el.add(wr);cyl(0.05,0.07,0.4,[0,0.2,0],mm,me,wr);m.arm={arm,el}}
+  if(m.id==='conv'){B(10,0.12,0.9,[0,0.85,0]);for(let x=-4.8;x<=4.81;x+=1.2)B(0.06,0.8,0.8,[x,0.42,0],mm,me);
+    m.parts=[];for(let k=0;k<5;k++){const p=box(0.35,0.25,0.35,[0,1.04,0],shell(0xcbef8a,0.35),edge(0xcbef8a,0.7),g);p.userData.off=k/5;m.parts.push(p)}}
+  if(m.id==='pack'){B(2.6,2.2,2,[0,1.1,0]);B(0.9,0.6,0.05,[0,1.3,1.01],md,null);B(1.2,0.15,1.2,[2,0.08,0.2]);B(0.9,0.5,0.9,[2,0.4,0.2],shell(0xf0cf9c,0.2),edge(0xf0cf9c,0.5))}
+  if(m.id==='comp'){Cy(0.5,0.5,2.2,[0,0.55,-0.25],[0,0,Math.PI/2]);B(1.4,1.2,1,[0.3,1.3,0.35]);Cy(0.06,0.06,0.5,[1.2,1.1,-0.25])}
+  if(m.id==='agv'){B(1.3,0.35,0.9,[0,0.3,0]);B(1.1,0.06,0.8,[0,0.5,0],shell(0xf0cf9c,0.25),edge(0xf0cf9c,0.5));Cy(0.09,0.09,0.12,[0.5,0.58,0]);
+    [[-0.45,0.4],[0.45,0.4],[-0.45,-0.4],[0.45,-0.4]].forEach(([x,z])=>Cy(0.12,0.12,0.08,[x,0.12,z],[Math.PI/2,0,0]))}
+  // invisible hit volume for the whole machine
+  const hb=new THREE.Mesh(new THREE.BoxGeometry(...m.box),new THREE.MeshBasicMaterial({visible:false}));hb.position.set(0,m.box[1]/2,0);hb.userData={id:m.id,kind:'machine'};g.add(hb);m.hit=hb;
+}
+MACHINES.forEach(machineShell);
+scene.updateMatrixWorld(true); // machine positions must be applied before cables are routed from them
+// make every machine part fade together when another machine is focused
+MACHINES.forEach(m=>{mGroups[m.id].traverse(o=>{if(o.material&&o.material.transparent&&o.material.visible!==false){o.material=o.material.clone();o.userData.baseOpacity=o.material.opacity}})});
+
+/* ---------- infrastructure ---------- */
+const infraMesh={};
+const IG={switch:()=>new THREE.BoxGeometry(0.7,0.22,0.4),ap:()=>new THREE.CylinderGeometry(0.22,0.26,0.08,24),scada:()=>new THREE.BoxGeometry(0.6,1.1,0.5),edge:()=>new THREE.BoxGeometry(0.6,0.9,0.5),broker:()=>new THREE.BoxGeometry(0.6,0.9,0.5),
+  eng:()=>new THREE.BoxGeometry(0.55,0.35,0.05),fw:()=>new THREE.BoxGeometry(0.12,0.5,0.7),cloud:()=>new THREE.SphereGeometry(0.9,20,14)};
+INFRA.forEach(n=>{const mat=new THREE.MeshStandardMaterial({color:0x9fb6cc,emissive:0x54ddce,emissiveIntensity:0.12,transparent:true,opacity:0.85,roughness:0.4});
+  const g=IG[n.id]();const me=new THREE.Mesh(g,mat);me.position.set(...n.p);if(n.id==='cloud'){me.scale.set(1.5,0.7,1)}scene.add(me);
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),edge(0x54ddce,0.5));me.add(e);me.userData={id:n.id,kind:'infra'};n.mesh=me;n.mat=mat;infraMesh[n.id]=me});
+
+/* ---------- components on each machine ---------- */
+const CG={tel:new THREE.SphereGeometry(0.13,20,14),hmi:new THREE.BoxGeometry(0.34,0.24,0.05),mc:new THREE.CylinderGeometry(0.13,0.13,0.16,20)};
+const hitGeo=new THREE.SphereGeometry(0.28,10,8),hitMat=new THREE.MeshBasicMaterial({visible:false});
+const hits=[];
+COMPS.forEach(c=>{const col=new THREE.Color(CT[c.t].c);c.mat=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.45,transparent:true,opacity:1,roughness:0.35});
+  const g=mGroups[c.m.id],me=new THREE.Mesh(CG[c.t],c.mat);me.position.set(...c.p);if(c.t==='mc')me.rotation.x=Math.PI/2;g.add(me);c.mesh=me;
+  const h=new THREE.Mesh(hitGeo,hitMat);h.position.set(...c.p);h.userData={id:c.id,kind:'comp'};g.add(h);hits.push(h)});
+INFRA.forEach(n=>{const h=new THREE.Mesh(new THREE.SphereGeometry(n.id==='cloud'?1.2:0.45,10,8),hitMat);h.position.set(...n.p);h.userData={id:n.id,kind:'infra'};scene.add(h);hits.push(h)});
+
+/* ---------- links: cables along the trays, dashed radio for Wi-Fi ---------- */
+const TRAY_Y=4.05,MAIN_Z=-0.8,CR_X=8.95;
+const LANE={modbus:-2,opcua:-1,mqtt:0,http:1,can:2};
+const worldPos=id=>{const n=NODE[id];if(n.m){const v=new THREE.Vector3(...n.p);return mGroups[n.m.id].localToWorld(v)}return new THREE.Vector3(...n.p)};
+function trayPath(a,b,lane){ // from a floor/machine point up to the tray, along it, and down to b
+  const o=lane*0.07,y=TRAY_Y+0.1+o*0.4;const pts=[a.clone()];
+  const up=(p,zTo)=>{pts.push(new THREE.Vector3(p.x,y,p.z));if(Math.abs(p.z-zTo)>0.01)pts.push(new THREE.Vector3(p.x,y,zTo))};
+  const inRoom=v=>v.x>6.2&&v.z>0.8&&v.y<7,outside=v=>v.x>10.1||v.y>7;
+  const zA=MAIN_Z+o,zB=MAIN_Z+o;
+  if(inRoom(a)&&inRoom(b)){pts.push(new THREE.Vector3(a.x,2.9+o*0.3,a.z),new THREE.Vector3(b.x,2.9+o*0.3,b.z),b.clone());return pts}
+  // control room <-> cloud: straight up and out through the firewall on the end wall
+  if((inRoom(a)&&outside(b))||(outside(a)&&inRoom(b))){const r=inRoom(a)?a:b,yy=3.05+o*0.3,via=[new THREE.Vector3(r.x,yy,r.z),new THREE.Vector3(9.4,yy,3.5+o),new THREE.Vector3(10,yy,3.5+o),new THREE.Vector3(11.2,yy+0.6,3.5+o)];
+    if(inRoom(a))pts.push(...via,b.clone());else pts.push(...via.reverse(),b.clone());return pts}
+  // leave a
+  if(inRoom(a)){pts.push(new THREE.Vector3(a.x,y,a.z),new THREE.Vector3(CR_X+o,y,a.z),new THREE.Vector3(CR_X+o,y,zA))}else if(outside(a)){pts.push(new THREE.Vector3(10,3,a.z),new THREE.Vector3(CR_X+o,y,a.z),new THREE.Vector3(CR_X+o,y,zA))}else up(a,zA);
+  // arrive at b
+  if(inRoom(b)){pts.push(new THREE.Vector3(CR_X+o,y,zB),new THREE.Vector3(CR_X+o,y,b.z),new THREE.Vector3(b.x,y,b.z))}
+  else if(outside(b)){pts.push(new THREE.Vector3(CR_X+o,y,zB),new THREE.Vector3(CR_X+o,y,3.5),new THREE.Vector3(10,3,3.5))}
+  else{pts.push(new THREE.Vector3(b.x,y,zB),new THREE.Vector3(b.x,y,b.z))}
+  pts.push(b.clone());
+  return pts.filter((v,k)=>k===0||v.distanceTo(pts[k-1])>0.02);
+}
+function polyCurve(pts){const cp=new THREE.CurvePath();for(let k=1;k<pts.length;k++)cp.add(new THREE.LineCurve3(pts[k-1],pts[k]));return cp}
+const linkGroup=new THREE.Group();scene.add(linkGroup);
+const pktGeo=new THREE.SphereGeometry(0.075,10,8);
+LINKS.forEach((l,k)=>{const col=new THREE.Color(PROTO[l.p].c);l.mat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.85});l.parts=[];
+  l.pkMat=new THREE.MeshBasicMaterial({color:col});
+  const add=(curve,r)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,curve.curves?curve.curves.length*8:40),r||0.022,6,false),l.mat);linkGroup.add(m);
+    const h=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(12,curve.curves?curve.curves.length*4:20),0.13,5,false),hitMat);h.userData={id:l.id,kind:'link'};linkGroup.add(h);hits.push(h);l.parts.push(m,h);return curve};
+  if(l.internal){ // a short cable inside the machine, in the machine's own frame so it moves with the AGV
+    const g=mGroups[NODE[l.from].m.id],a=new THREE.Vector3(...NODE[l.from].p),b=new THREE.Vector3(...NODE[l.to].p),mid=a.clone().add(b).multiplyScalar(0.5);mid.y=Math.min(a.y,b.y)-0.05;
+    const curve=new THREE.QuadraticBezierCurve3(a,mid,b);const m=new THREE.Mesh(new THREE.TubeGeometry(curve,24,0.02,6,false),l.mat);g.add(m);
+    const h=new THREE.Mesh(new THREE.TubeGeometry(curve,12,0.1,5,false),hitMat);h.userData={id:l.id,kind:'link'};g.add(h);hits.push(h);l.parts.push(m,h);l.curve=curve;l.space=g;
+  }else if(l.wifi){ // dashed radio hop from the AGV to the access point, then cable from the AP
+    const agvEnd=l.from.startsWith('agv-')?l.from:l.to,other=agvEnd===l.from?l.to:l.from,ap=new THREE.Vector3(...NODE.ap.p);
+    l.radio=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineDashedMaterial({color:col,dashSize:0.18,gapSize:0.12,transparent:true,opacity:0.95}));linkGroup.add(l.radio);l.parts.push(l.radio);
+    l.agvEnd=agvEnd;l.wired=add(polyCurve(trayPath(ap,worldPos(other),LANE[l.p])));l.toAgv=agvEnd===l.to;
+  }else{
+    l.curve=add(polyCurve(trayPath(worldPos(l.from),worldPos(l.to),LANE[l.p])));
+  }
+  // data packets travelling along the link
+  l.pk=[];const n=l.internal?1:2;for(let i=0;i<n;i++){const p=new THREE.Mesh(pktGeo,l.pkMat);p.userData.off=(i/n+k*0.137)%1;(l.space||linkGroup).add(p);l.pk.push(p)}
+  l.speed=({modbus:0.16,opcua:0.12,mqtt:0.2,http:0.1,can:0.35})[l.p]*(l.internal?2.2:1);
+});
+const updateRadio=l=>{const a=worldPos(l.agvEnd),b=new THREE.Vector3(...NODE.ap.p);l.radio.geometry.setFromPoints([a,b]);l.radio.computeLineDistances()};
+
+/* ================= highlight & filters ================= */
+let hot=null,pinned=null,anchor=null,flight=null,liveTimer=0;
+const visibleLink=l=>on[l.p];
+function related(id){const set=new Set([id]);if(!id)return set;
+  const n=NODE[id],ls=id.startsWith('l')&&LINKS.find(l=>l.id===id)?[LINKS.find(l=>l.id===id)]:linksOf(id);
+  ls.forEach(l=>{set.add(l.id);set.add(l.from);set.add(l.to);const a=machineOf(l.from),b=machineOf(l.to);a&&set.add(a);b&&set.add(b)});
+  if(MACHINES.includes(n))COMPS.filter(c=>c.m===n).forEach(c=>set.add(c.id));if(n&&n.m)set.add(n.m.id);return set}
+function apply(){
+  const rel=hot?related(hot):null;
+  LINKS.forEach(l=>{const vis=visibleLink(l),mine=!rel||rel.has(l.id);l.parts.forEach(p=>p.visible=vis);l.pk.forEach(p=>p.visible=vis&&traffic&&(!rel||mine));
+    l.mat.opacity=!rel?0.8:mine?1:0.06;if(l.radio)l.radio.material.opacity=!rel?0.9:mine?1:0.06;
+    const r=mine&&rel?1.9:1;l.parts.forEach(p=>{if(p.isMesh&&p.material===l.mat)p.scale.setScalar(1)});});
+  COMPS.forEach(c=>{const mine=!rel||rel.has(c.id);c.mat.opacity=mine?1:0.15;c.mat.emissiveIntensity=c.id===hot?1:0.45;c.mesh.scale.setScalar(c.id===hot?1.5:1)});
+  MACHINES.forEach(m=>{const mine=!rel||rel.has(m.id);mGroups[m.id].traverse(o=>{if(o.userData.baseOpacity!=null&&o.material&&!COMPS.some(c=>c.mat===o.material))o.material.opacity=o.userData.baseOpacity*(mine?(hot===m.id?1.8:1):0.3)})});
+  INFRA.forEach(n=>{const mine=!rel||rel.has(n.id);n.mat.opacity=mine?0.9:0.15;n.mat.emissiveIntensity=n.id===hot?0.8:0.12});
+  document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('act',b.dataset.id===hot));
+}
+function show(id,anc){
+  if(!id){hot=null;anchor=null;tip.classList.remove('on','pinned');renderer.domElement.classList.remove('hot');clearInterval(liveTimer);apply();return}
+  if(hot!==id){tip.innerHTML=tipFor(id);clearTimeout(discT);discT=setTimeout(()=>{if(hot===id)discover(id)},400)}
+  hot=id;anchor=anc||{id};tip.classList.add('on');renderer.domElement.classList.add('hot');apply();
+  clearInterval(liveTimer);if(MACHINES.includes(NODE[id]))liveTimer=setInterval(()=>{const d=document.getElementById('live');if(d)d.innerHTML=liveHtml(NODE[id])},1000);
+}
+let discT=0;
+function discover(id){if(!LPX)return;const l=LINKS.find(x=>x.id===id);
+  if(l){LPX.discover('factory','proto-'+l.p,5);const s=LPX.seen('factory');if(Object.keys(PROTO).every(k=>s.includes('proto-'+k)))LPX.badge('polyglot');return}
+  LPX.discover('factory',id);const s=LPX.seen('factory');if(MACHINES.every(m=>s.includes(m.id)))LPX.badge('floor');renderList()}
+function pin(id,fly){pinned=id;show(id);tip.classList.add('pinned');tip.innerHTML=tipFor(id);discover(id);if(fly&&NODE[id])flyTo(id)}
+tip.addEventListener('click',e=>{if(e.target.closest('.x')){pinned=null;show(null)}});
+$('#nets').addEventListener('click',e=>{const b=e.target.closest('.net');if(!b)return;on[b.dataset.p]=!on[b.dataset.p];b.setAttribute('aria-pressed',on[b.dataset.p]);
+  if(hot&&hot.startsWith('l')&&LINKS.find(l=>l.id===hot)&&!on[LINKS.find(l=>l.id===hot).p]){pinned=null;show(null)}apply()});
+$('#pcards').addEventListener('click',e=>{const b=e.target.closest('[data-only]');if(!b)return;Object.keys(on).forEach(k=>on[k]=k===b.dataset.only);
+  document.querySelectorAll('.net').forEach(n=>n.setAttribute('aria-pressed',on[n.dataset.p]));pinned=null;show(null);apply();view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+$('#q').addEventListener('input',renderList);
+$('#list').addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b&&!pinned)show(b.dataset.id)});
+$('#list').addEventListener('mouseleave',()=>{if(!pinned)show(null)});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pin(b.dataset.id,true);
+  if(matchMedia('(max-width:1000px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+addEventListener('keydown',e=>{if(e.key==='Escape'){pinned=null;show(null)}});
+$('#motionBtn').addEventListener('click',e=>{traffic=!traffic;const b=e.currentTarget;b.setAttribute('aria-pressed',traffic);b.innerHTML=ic(traffic?'pause':'play')+`<span>${traffic?'Pause':'Play'} traffic</span>`;apply()});
+if(!traffic){const b=$('#motionBtn');b.setAttribute('aria-pressed','false');b.innerHTML=ic('play')+'<span>Play traffic</span>'}
+$('#homeBtn').addEventListener('click',()=>{pinned=null;show(null);flight={t0:performance.now(),ft:controls.target.clone(),fc:camera.position.clone(),tt:HOME.target.clone(),tc:HOME.pos.clone()};if(reduce){controls.target.copy(HOME.target);camera.position.copy(HOME.pos);flight=null}});
+
+function focusPoint(id){const n=NODE[id];if(MACHINES.includes(n))return mGroups[n.id].localToWorld(new THREE.Vector3(0,n.box[1]/2,0));
+  if(n&&n.m)return worldPos(id);if(n&&n.p)return new THREE.Vector3(...n.p);const l=LINKS.find(x=>x.id===id);return worldPos(l.from).add(worldPos(l.to)).multiplyScalar(0.5)}
+function flyTo(id){const t=focusPoint(id),n=NODE[id],dist=MACHINES.includes(n)?Math.max(5,n.box[0]*1.3+3):n&&n.id==='cloud'?9:4.2;
+  const dir=camera.position.clone().sub(controls.target).normalize();
+  flight={t0:performance.now(),ft:controls.target.clone(),fc:camera.position.clone(),tt:t,tc:t.clone().add(dir.multiplyScalar(dist))};
+  if(reduce){controls.target.copy(flight.tt);camera.position.copy(flight.tc);flight=null}}
+
+/* ---------- pointer ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
+function pick(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+  const pts=hits.filter(h=>{const id=h.userData.id,l=id.startsWith('l')&&LINKS.find(x=>x.id===id);return !l||visibleLink(l)});
+  const a=ray.intersectObjects(pts)[0];
+  // components and infrastructure win over links; machines only when nothing else is under the pointer
+  if(a&&a.object.userData.kind!=='link')return a.object.userData.id;
+  const m=ray.intersectObjects(MACHINES.map(x=>x.hit))[0];
+  if(a&&(!m||a.distance<m.distance+0.5))return a.object.userData.id;
+  return m?m.object.userData.id:null}
+const cv=renderer.domElement;
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||pinned||e.buttons)return;const r=cv.getBoundingClientRect(),id=pick(e);
+  if(id)show(id,{x:e.clientX-r.left,y:e.clientY-r.top});else if(hot)show(null)});
+cv.addEventListener('pointerleave',()=>{if(!pinned)show(null)});
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+cv.addEventListener('click',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const id=pick(e);if(id)pin(id);else{pinned=null;show(null)}});
+cv.addEventListener('dblclick',e=>{const id=pick(e);if(!id)return;if(!NODE[id]){pin(id);return}pin(machineOf(id)||id,true)});
+
+/* ---------- loop ---------- */
+const v=new THREE.Vector3();
+function placeTip(){
+  if(!anchor||!tip.classList.contains('on'))return;
+  let x,y;const Wd=view.clientWidth,Hd=view.clientHeight;
+  if(anchor.x!=null){x=anchor.x;y=anchor.y}else{v.copy(focusPoint(anchor.id)).project(camera);x=(v.x+1)/2*Wd;y=(1-v.y)/2*Hd}
+  const tw=tip.offsetWidth,th=tip.offsetHeight;let lx=x+18,ly=y+18;
+  if(anchor.x==null){lx=x+44;ly=y-th/2;if(lx+tw>Wd-12)lx=x-tw-44}else{if(lx+tw>Wd-12)lx=x-tw-18;if(ly+th>Hd-12)ly=y-th-18}
+  lx=Math.max(12,Math.min(lx,Wd-tw-12));ly=Math.max(12,Math.min(ly,Hd-th-12));
+  tip.style.left=lx+'px';tip.style.top=ly+'px';
+}
+function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(size).observe(view);size();
+if(innerWidth<600){HOME.pos.set(7,34,44);camera.position.copy(HOME.pos)}
+const agv=MACHINES.find(m=>m.id==='agv'),conv=MACHINES.find(m=>m.id==='conv'),weld=MACHINES.find(m=>m.id==='weld');
+let simT=0,last=performance.now();
+function tick(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(flight){const k=Math.min(1,(now-flight.t0)/800),e=k<.5?2*k*k:1-(-2*k+2)**2/2;controls.target.lerpVectors(flight.ft,flight.tt,e);camera.position.lerpVectors(flight.fc,flight.tc,e);if(k===1)flight=null}
+  controls.update();
+  const busy=hot&&(hot==='agv'||hot.startsWith('agv-'));
+  if(traffic){simT+=dt;
+    // AGV drives up and down the aisle, unless you're inspecting it
+    if(!busy){const t=simT*0.12;mGroups.agv.position.x=-2+3.8*Math.sin(t);mGroups.agv.rotation.y=Math.cos(t)>=0?0:Math.PI}
+    conv.parts.forEach(p=>{const u=(simT*0.06+p.userData.off)%1;p.position.x=-4.8+9.6*u});
+    if(weld.arm){weld.arm.arm.rotation.y=Math.sin(simT*0.8)*0.6;weld.arm.el.rotation.z=-1.1+Math.sin(simT*1.3)*0.15}
+    LINKS.forEach(l=>{if(!l.pk[0].visible)return;l.pk.forEach(p=>{let u=(simT*l.speed+p.userData.off)%1;
+      if(l.wifi){ // radio hop first if the AGV sends, last if it receives
+        const a=worldPos(l.agvEnd),ap=new THREE.Vector3(...NODE.ap.p),hop=0.3;
+        if(!l.toAgv){if(u<hop)p.position.lerpVectors(a,ap,u/hop);else p.position.copy(l.wired.getPointAt((u-hop)/(1-hop)))}
+        else{if(u<1-hop)p.position.copy(l.wired.getPointAt(1-u/(1-hop)));else p.position.lerpVectors(ap,a,(u-(1-hop))/hop)}
+      }else p.position.copy(l.curve.getPointAt(u))})});
+  }
+  LINKS.forEach(l=>{if(l.radio)updateRadio(l)});
+  renderer.render(scene,camera);placeTip();
+  raf=running?requestAnimationFrame(tick):0;
+}
+let raf=0,running=true,inView=true;
+function setRunning(){const r=inView&&!document.hidden;if(r===running)return;running=r;if(r&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
+new IntersectionObserver(([e])=>{inView=e.isIntersecting;setRunning()}).observe(view);
+document.addEventListener('visibilitychange',setRunning);
+apply();$('#status').remove();raf=requestAnimationFrame(tick);
+window.__factory={camera,controls,renderer,scene,pin,show}; // handy for testing
+}
+}
+</script>
+</body>
+</html>

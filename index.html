@@ -5,165 +5,287 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1019">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Portfolio in IoT, automotive, embedded, and robotics security: hands-on labs, prototypes, and practical research.">
+  <meta name="description" content="I'm a software engineer in Cairo exploring security in connected devices, cars, and robots, one small lab at a time.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Systems Security — IoT, Automotive & Robotics">
-  <meta property="og:description" content="Hands-on labs, prototypes, and practical research across connected devices, vehicles, and robots.">
-  <title>Systems Security — IoT, Automotive & Robotics</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a1019'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%2354ddce'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='11' fill='%2354ddce' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+  <meta property="og:title" content="Systems Security: notes from my labs">
+  <meta property="og:description" content="I build small labs to understand how connected devices, vehicles, and robots behave, and where they break.">
+  <!-- Link-preview cover (1200x630). Social sites need the FULL address of the image:
+       replace https://YOUR-SITE-URL with the address where this site is published,
+       e.g. https://th3-black-jackal.github.io if you host it on GitHub Pages. -->
+  <meta property="og:url" content="https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/">
+  <meta property="og:site_name" content="Notes from my labs">
+  <meta property="og:image" content="https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/og-cover.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Notes from my labs: I take apart the systems that move the world. Hands-on security research on connected devices, cars, and robots, from Cairo, Egypt.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Systems Security: notes from my labs">
+  <meta name="twitter:description" content="I build small labs to understand how connected devices, vehicles, and robots behave, and where they break.">
+  <meta name="twitter:image" content="https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/og-cover.jpg">
+  <meta name="twitter:image:alt" content="Notes from my labs: hands-on security research on connected devices, cars, and robots.">
+  <title>Systems Security: notes from my labs</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1019'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='5' fill='none' stroke='%2354ddce'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='11' fill='%2354ddce' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<!-- Icons: Lucide (lucide.dev), ISC License. Inline sprite, used via <svg><use href="#i-name"/></svg>. -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" /> <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2" /> <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" /> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol>
+  <symbol id="i-circuit-board" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M11 9h4a2 2 0 0 0 2-2V3" /> <circle cx="9" cy="9" r="2" /> <path d="M7 21v-4a2 2 0 0 1 2-2h4" /> <circle cx="15" cy="15" r="2" /></symbol>
+  <symbol id="i-car-front" viewBox="0 0 24 24"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8" /> <path d="M7 14h.01" /> <path d="M17 14h.01" /> <rect width="18" height="8" x="3" y="10" rx="2" /> <path d="M5 18v2" /> <path d="M19 18v2" /></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><path d="M12 20v2" /> <path d="M12 2v2" /> <path d="M17 20v2" /> <path d="M17 2v2" /> <path d="M2 12h2" /> <path d="M2 17h2" /> <path d="M2 7h2" /> <path d="M20 12h2" /> <path d="M20 17h2" /> <path d="M20 7h2" /> <path d="M7 20v2" /> <path d="M7 2v2" /> <rect x="4" y="4" width="16" height="16" rx="2" /> <rect x="8" y="8" width="8" height="8" rx="1" /></symbol>
+  <symbol id="i-flask-conical" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /> <path d="M6.453 15h11.094" /> <path d="M8.5 2h7" /></symbol>
+  <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="22" x2="18" y1="12" y2="12" /> <line x1="6" x2="2" y1="12" y2="12" /> <line x1="12" x2="12" y1="6" y2="2" /> <line x1="12" x2="12" y1="22" y2="18" /></symbol>
+  <symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol>
+  <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9" /> <path d="m18 15 4-4" /> <path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" /></symbol>
+  <symbol id="i-microscope" viewBox="0 0 24 24"><path d="M6 18h8" /> <path d="M3 22h18" /> <path d="M14 22a7 7 0 1 0 0-14h-1" /> <path d="M9 14h2" /> <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" /> <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" /></symbol>
+  <symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol>
+  <symbol id="i-handshake" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3" /> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /> <path d="m21 3 1 11h-2" /> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /> <path d="M3 4h8" /></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
+  <symbol id="i-cable" viewBox="0 0 24 24"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" /> <path d="M17 21v-2" /> <path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" /> <path d="M21 21v-2" /> <path d="M3 5V3" /> <path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" /> <path d="M7 5V3" /></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><path d="M12 20v-9" /> <path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z" /> <path d="M14.12 3.88 16 2" /> <path d="M21 21a4 4 0 0 0-3.81-4" /> <path d="M21 5a4 4 0 0 1-3.55 3.97" /> <path d="M22 13h-4" /> <path d="M3 21a4 4 0 0 1 3.81-4" /> <path d="M3 5a4 4 0 0 0 3.55 3.97" /> <path d="M6 13H2" /> <path d="m8 2 1.88 1.88" /> <path d="M9 7.13V6a3 3 0 1 1 6 0v1.13" /></symbol>
+  <symbol id="i-cloud-download" viewBox="0 0 24 24"><path d="M12 21v-8" /> <path d="M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742" /> <path d="m9 18 3 3 3-3" /></symbol>
+  <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol>
+  <symbol id="i-clapperboard" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956" /> <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> <path d="m6.18 5.276 3.1 3.899" /></symbol>
+  <symbol id="i-rotate-3d" viewBox="0 0 24 24"><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /> <path d="M16.472 7.528A5 10 0 1 0 13 21.798" /> <path d="M21.798 11A10 5 0 1 0 19 15.57" /></symbol>
+  <symbol id="i-shield-alert" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M12 8v4" /> <path d="M12 16h.01" /></symbol>
+  <symbol id="i-factory" viewBox="0 0 24 24"><path d="M12 16h.01" /> <path d="M16 16h.01" /> <path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z" /> <path d="M8 16h.01" /></symbol>
+</svg>
+
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="topbar" id="topbar">
-    <a class="wordmark" href="#top" aria-label="Back to top"><span class="mark" aria-hidden="true">AI</span><span class="wordmark-text">SYSTEMS SECURITY</span></a>
+    <a class="wordmark" href="#top" aria-label="Back to top"><span class="mark" aria-hidden="true">AI</span><span class="wordmark-text">notes from my labs</span></a>
     <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteNav">
       <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
       <span class="menu-label">Menu</span>
     </button>
     <nav id="siteNav" class="site-nav" aria-label="Main navigation">
-      <a href="#focus">Focus</a>
+      <a href="#now">Now</a>
       <a href="#work">Work</a>
       <a href="#videos">Videos</a>
       <a href="#about">About</a>
-      <a class="nav-cta" href="https://github.com/th3-black-jackal" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="nav-cta" href="https://github.com/th3-black-jackal" rel="me noopener">Say hi on GitHub <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
     </nav>
   </header>
 
   <main id="main">
+    <!-- ============ HERO ============ -->
     <section class="hero" id="top">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> EMBEDDED SYSTEMS · SECURITY RESEARCH</p>
-        <h1>Securing the systems<br>that <span>move the world.</span></h1>
-        <p class="lead">I explore security across connected devices, vehicles, and robots—through hands-on labs, prototypes, and practical research.</p>
+        <p class="hello"><svg class="icon wave" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg> Hi, glad you stopped by.</p>
+        <h1>I take apart the systems that <em>move the world</em>, to see how they hold together.</h1>
+        <p class="lead">I’m a software engineer in Cairo, slowly turning into a security researcher. Most of my time goes into small labs for connected devices, cars, and robots, where I can poke at something safely, watch what it does, and write down what I learn.</p>
         <div class="hero-actions">
-          <a class="button primary" href="#work">Explore selected work</a>
-          <a class="button secondary" href="#videos">Watch demos</a>
+          <a class="button primary" href="#work">See what I’ve built</a>
+          <a class="button secondary" href="#videos">Watch me demo it</a>
         </div>
-        <ul class="hero-tags" aria-label="Focus areas">
-          <li>IoT &amp; embedded</li><li>Automotive</li><li>Robotics</li>
-        </ul>
+        <p class="hero-note"><span class="dot" aria-hidden="true"></span> Currently: getting a humanoid robot simulation to misbehave (on purpose).</p>
       </div>
 
       <div class="hero-art" aria-hidden="true">
         <div class="orb orb-one"></div><div class="orb orb-two"></div>
         <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-        <div class="core"><span>SYS</span><strong>SEC</strong><small>FIELD NOTES / 01</small></div>
-        <div class="node node-a"><i></i> DEVICE</div>
-        <div class="node node-b"><i></i> VEHICLE</div>
-        <div class="node node-c"><i></i> ROBOT</div>
-        <div class="art-caption">SYSTEMS VIEW // 30° 03′ N</div>
+        <div class="core"><span>MY</span><strong>LAB</strong><small>CAIRO · EG</small></div>
+        <div class="node node-a"><svg class="icon icon-xs" aria-hidden="true" focusable="false"><use href="#i-cpu"/></svg> DEVICES</div>
+        <div class="node node-b"><svg class="icon icon-xs" aria-hidden="true" focusable="false"><use href="#i-car-front"/></svg> CARS</div>
+        <div class="node node-c"><svg class="icon icon-xs" aria-hidden="true" focusable="false"><use href="#i-bot"/></svg> ROBOTS</div>
+        <div class="art-note">the three things<br>I can’t stop poking at ↘</div>
       </div>
-
-      <div class="hero-bottom"><span>INDEPENDENT SECURITY WORK</span><span>CAIRO, EGYPT <b>·</b> OPEN TO GLOBAL COLLABORATION</span></div>
     </section>
 
+    <!-- ============ HOW I WORK ============ -->
+    <section class="method section-pad" aria-labelledby="method-title">
+      <div class="method-inner reveal">
+        <h2 id="method-title" class="method-title">How I like to work</h2>
+        <ol class="method-steps">
+          <li><span class="step-num"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flask-conical"/></svg><b>1</b></span><div><h3>Build a small lab</h3><p>A Raspberry Pi, a virtual CAN bus, a simulated robot. Something I fully control and can reset when it breaks.</p></div></li>
+          <li><span class="step-num"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-crosshair"/></svg><b>2</b></span><div><h3>Ask one precise question</h3><p>Not “is it secure?” but something I can actually watch happen, step by step.</p></div></li>
+          <li><span class="step-num"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-notebook-pen"/></svg><b>3</b></span><div><h3>Write down what the evidence shows</h3><p>Including the parts that didn’t go the way I expected. Those are usually the interesting ones.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ FOCUS ============ -->
     <section class="focus-section section-pad" id="focus" aria-labelledby="focus-title">
       <div class="section-heading reveal">
-        <div><p class="eyebrow">AREAS OF INTEREST</p><h2 id="focus-title">One discipline.<br><span>Three frontiers.</span></h2></div>
-        <p class="section-intro">My work sits where software meets physical systems. I build controlled environments to understand how those systems behave—and where they can fail.</p>
+        <div><p class="eyebrow">What I’m curious about</p><h2 id="focus-title">One craft, <em>three rabbit holes.</em></h2></div>
+        <p class="section-intro">I’m drawn to the places where software stops being abstract and starts moving real things. That’s where small mistakes get interesting.</p>
       </div>
       <div class="focus-grid">
         <article class="focus-card reveal">
-          <div class="card-index">01 / CONNECTED DEVICES</div>
-          <div class="line-icon icon-iot" aria-hidden="true"><span></span><span></span><span></span><span></span><b></b></div>
-          <h3>IoT &amp; Embedded</h3>
-          <p>Firmware, embedded Linux, device communications, OTA workflows, and runtime monitoring for resource-constrained systems.</p>
-          <ul class="chips" aria-label="Tools"><li>Buildroot</li><li>MQTT</li><li>ARM</li></ul>
+          <div class="card-index">01 · connected devices</div>
+          <div class="feature-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true" focusable="false"><use href="#i-circuit-board"/></svg><span class="ping"></span></div>
+          <h3>IoT &amp; embedded</h3>
+          <p>Firmware, embedded Linux, how devices talk to each other, how they update over the air, and how you’d notice when something goes wrong on a tiny machine.</p>
+          <ul class="chips" aria-label="Tools I use"><li>Buildroot</li><li>MQTT</li><li>ARM</li></ul>
         </article>
         <article class="focus-card reveal">
-          <div class="card-index">02 / MOBILITY SYSTEMS</div>
-          <div class="line-icon icon-auto" aria-hidden="true"><span></span><span></span><b></b></div>
+          <div class="card-index">02 · cars</div>
+          <div class="feature-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true" focusable="false"><use href="#i-car-front"/></svg><span class="ping"></span></div>
           <h3>Automotive</h3>
-          <p>CAN and gateway labs, automotive threat modeling, and secure update research for connected vehicle ecosystems.</p>
-          <ul class="chips" aria-label="Tools"><li>CAN</li><li>ICS / TARA</li><li>OTA</li></ul>
+          <p>CAN buses, gateways, threat modeling, and secure updates for connected vehicles, explored in labs where nobody’s actual car is at risk.</p>
+          <ul class="chips" aria-label="Tools I use"><li>CAN</li><li>ICS / TARA</li><li>OTA</li></ul>
         </article>
         <article class="focus-card reveal">
-          <div class="card-index">03 / AUTONOMOUS MACHINES</div>
-          <div class="line-icon icon-robot" aria-hidden="true"><span></span><span></span><span></span><b></b></div>
+          <div class="card-index">03 · robots</div>
+          <div class="feature-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true" focusable="false"><use href="#i-bot"/></svg><span class="ping"></span></div>
           <h3>Robotics</h3>
-          <p>Simulation-led security exploration across ROS 2, robot middleware, control paths, and sensor integrity.</p>
-          <ul class="chips" aria-label="Tools"><li>ROS 2</li><li>MuJoCo</li><li>Simulation</li></ul>
+          <p>ROS 2, robot middleware, control paths, and sensor integrity. I do most of it in simulation first, because robots are expensive to break.</p>
+          <ul class="chips" aria-label="Tools I use"><li>ROS 2</li><li>MuJoCo</li><li>Simulation</li></ul>
         </article>
       </div>
     </section>
 
+    <!-- ============ NOW ============ -->
+    <section class="now-section section-pad" id="now" aria-labelledby="now-title">
+      <div class="now-card reveal">
+        <div class="now-head">
+          <p class="eyebrow">Right now</p>
+          <h2 id="now-title">What’s on <em>my desk</em> these days</h2>
+        </div>
+        <ul class="now-list">
+          <li><span class="now-tag"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-hammer"/></svg>building</span> A Unitree G1 humanoid simulation for testing how ROS 2 messages and robot control hold up under pressure.</li>
+          <li><span class="now-tag"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-microscope"/></svg>researching</span> Steganography for my protected OTA update prototype, which is still very much a work in progress.</li>
+          <li><span class="now-tag"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-graduation-cap"/></svg>studying</span> An MSc in Cybersecurity, alongside the labs.</li>
+          <li><span class="now-tag"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-handshake"/></svg>open to</span> Research conversations and collaborations on embedded, automotive, and robotics security, from anywhere.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ WORK ============ -->
     <section class="work-section section-pad" id="work" aria-labelledby="work-title">
       <div class="section-heading reveal">
-        <div><p class="eyebrow">SELECTED WORK</p><h2 id="work-title">Built to <span>investigate.</span></h2></div>
-        <p class="section-intro">A selection of lab environments and research prototypes. Each project is designed to make a technical question observable and repeatable.</p>
+        <div><p class="eyebrow">Things I’ve built</p><h2 id="work-title">Labs, prototypes, <em>and experiments.</em></h2></div>
+        <p class="section-intro">Each one started as a question I couldn’t answer by reading. So I built something small enough to watch closely.</p>
       </div>
+      <a class="lab-feature reveal" href="ee-explorer.html">
+        <div class="lab-media">
+          <img src="images/ee-explorer-preview.jpg" alt="A see-through 3D car with its control units, sensors and colour-coded network wiring" width="1200" height="630" loading="lazy" decoding="async">
+          <span class="lab-badge"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-rotate-3d"/></svg>Interactive 3D</span>
+        </div>
+        <div class="lab-body">
+          <p class="lab-kicker"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-car-front"/></svg>Featured lab · Automotive</p>
+          <h3>Vehicle E/E architecture explorer</h3>
+          <p>A 3D map of a modern car’s electronics: 30 control units, sensors and ports, wired up by network. Hover anything to see what it does, jump to the ways someone could get in from outside, or double-click the gateway to dive into its UML component diagrams and take on missions.</p>
+          <ul class="chips" aria-label="Stack"><li>Three.js</li><li>CAN FD · FlexRay · LIN</li><li>UML component diagrams</li></ul>
+          <span class="button primary lab-cta">Open the explorer <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+        </div>
+      </a>
+      <a class="lab-feature lab-reverse reveal" href="g1-explorer.html">
+        <div class="lab-media">
+          <img src="images/g1-explorer-preview.jpg" alt="A see-through 3D humanoid robot with its computers, sensors, radios and joint motors highlighted" width="1200" height="630" loading="lazy" decoding="async">
+          <span class="lab-badge"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-rotate-3d"/></svg>Interactive 3D</span>
+        </div>
+        <div class="lab-body">
+          <p class="lab-kicker"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-bot"/></svg>Featured lab · Robotics</p>
+          <h3>Unitree G1 interface explorer</h3>
+          <p>The G1 humanoid taken apart in 3D: its two computers, LiDAR, depth camera, microphones, 23 to 29 joint motors, and every radio and port that reaches outside. Each part comes with a plain explanation and what published security research found.</p>
+          <ul class="chips" aria-label="Topics"><li>Bluetooth LE · Wi-Fi</li><li>DDS / ROS 2</li><li>Attack surface</li></ul>
+          <span class="button primary lab-cta">Open the explorer <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+        </div>
+      </a>
+      <a class="lab-feature reveal" href="factory-iot.html">
+        <div class="lab-media">
+          <img src="images/factory-preview.jpg" alt="A see-through 3D factory hall with machines linked by colour-coded network cables to a control room and the cloud" width="1200" height="630" loading="lazy" decoding="async">
+          <span class="lab-badge"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-rotate-3d"/></svg>Interactive 3D</span>
+        </div>
+        <div class="lab-body">
+          <p class="lab-kicker"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-factory"/></svg>Featured lab · Industrial IoT</p>
+          <h3>Smart factory network explorer</h3>
+          <p>A factory floor in 3D: six machines, each with its telemetry module, HMI and motor controller, wired to SCADA, an MQTT broker and the cloud. Follow the Modbus, OPC UA, MQTT, HTTP and CAN links, with live readings and the security trade-off of each protocol.</p>
+          <ul class="chips" aria-label="Topics"><li>Modbus · OPC UA</li><li>MQTT · HTTP · CAN</li><li>IT/OT boundary</li></ul>
+          <span class="button primary lab-cta">Open the explorer <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+        </div>
+      </a>
       <ol class="work-list">
         <li class="work-item reveal">
-          <div class="work-type">IOT / OBSERVABILITY</div>
-          <div class="work-body"><h3>Connected Device Monitor</h3><p>A live IoT uptime dashboard built around device heartbeats, sensor readings, MQTT, and WebSocket updates.</p><ul class="chips" aria-label="Stack"><li>Django</li><li>Vue 3</li><li>MQTT</li></ul></div>
-          <div class="work-meta"><span class="status"><i aria-hidden="true"></i> PROTOTYPE</span><span class="work-num" aria-hidden="true">01</span></div>
+          <div class="work-type"><span class="type-icon"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-activity"/></svg></span>IoT · observability</div>
+          <div class="work-body"><h3>Connected Device Monitor</h3><p>I built a live dashboard that tracks device heartbeats and sensor readings, with MQTT and WebSockets pushing updates as they happen.</p><ul class="chips" aria-label="Stack"><li>Django</li><li>Vue 3</li><li>MQTT</li></ul></div>
+          <div class="work-meta"><span class="status"><i aria-hidden="true"></i> prototype</span><span class="work-num" aria-hidden="true">01</span></div>
         </li>
         <li class="work-item reveal">
-          <div class="work-type">AUTOMOTIVE / CAN</div>
-          <div class="work-body"><h3>Virtual CAN Gateway Lab</h3><p>An ICSim and vcan-based environment with a UDP bridge for exploring message flow and gateway behavior.</p><ul class="chips" aria-label="Stack"><li>ICSim</li><li>SocketCAN</li><li>Python / C++</li></ul></div>
-          <div class="work-meta"><span class="status"><i aria-hidden="true"></i> LAB</span><span class="work-num" aria-hidden="true">02</span></div>
+          <div class="work-type"><span class="type-icon"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-cable"/></svg></span>Automotive · CAN</div>
+          <div class="work-body"><h3>Virtual CAN Gateway Lab</h3><p>A safe playground built on ICSim and vcan, with a UDP bridge, so I can watch messages flow through a gateway and see how it behaves.</p><ul class="chips" aria-label="Stack"><li>ICSim</li><li>SocketCAN</li><li>Python / C++</li></ul></div>
+          <div class="work-meta"><span class="status"><i aria-hidden="true"></i> lab</span><span class="work-num" aria-hidden="true">02</span></div>
         </li>
         <li class="work-item reveal">
-          <div class="work-type">ROBOTICS / ROS 2</div>
-          <div class="work-body"><h3>Humanoid Simulation Security</h3><p>A Unitree G1 simulation setup for studying robot control, ROS 2 communication, and security testing in a controlled environment.</p><ul class="chips" aria-label="Stack"><li>ROS 2</li><li>MuJoCo</li><li>Ubuntu</li></ul></div>
-          <div class="work-meta"><span class="status status-research"><i aria-hidden="true"></i> IN PROGRESS</span><span class="work-num" aria-hidden="true">03</span></div>
+          <div class="work-type"><span class="type-icon"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-bot"/></svg></span>Robotics · ROS 2</div>
+          <div class="work-body"><h3>Humanoid Simulation Security</h3><p>A Unitree G1 running in simulation, where I study robot control and ROS 2 communication, and try security tests I’d never run on real hardware.</p><ul class="chips" aria-label="Stack"><li>ROS 2</li><li>MuJoCo</li><li>Ubuntu</li></ul></div>
+          <div class="work-meta"><span class="status status-research"><i aria-hidden="true"></i> in progress</span><span class="work-num" aria-hidden="true">03</span></div>
         </li>
         <li class="work-item reveal">
-          <div class="work-type">EMBEDDED / EXPLOITATION</div>
-          <div class="work-body"><h3>ARM Embedded Linux Lab</h3><p>A custom Buildroot image for Raspberry Pi, set up to practice debugging and exploit development on an embedded target.</p><ul class="chips" aria-label="Stack"><li>Buildroot</li><li>ARM</li><li>GDB</li></ul></div>
-          <div class="work-meta"><span class="status"><i aria-hidden="true"></i> LAB</span><span class="work-num" aria-hidden="true">04</span></div>
+          <div class="work-type"><span class="type-icon"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-bug"/></svg></span>Embedded · exploitation</div>
+          <div class="work-body"><h3>ARM Embedded Linux Lab</h3><p>I put together a custom Buildroot image for a Raspberry Pi so I’d have a real embedded target to practice debugging and exploit development on.</p><ul class="chips" aria-label="Stack"><li>Buildroot</li><li>ARM</li><li>GDB</li></ul></div>
+          <div class="work-meta"><span class="status"><i aria-hidden="true"></i> lab</span><span class="work-num" aria-hidden="true">04</span></div>
         </li>
         <li class="work-item reveal">
-          <div class="work-type">FIRMWARE / OTA</div>
-          <div class="work-body"><h3>Protected OTA Update Prototype</h3><p>A device-to-server update workflow using MQTT over TLS, compression, and authenticated encryption; related steganography work is under research.</p><ul class="chips" aria-label="Stack"><li>C</li><li>MQTT / TLS</li><li>AES-GCM</li></ul></div>
-          <div class="work-meta"><span class="status status-research"><i aria-hidden="true"></i> RESEARCH</span><span class="work-num" aria-hidden="true">05</span></div>
+          <div class="work-type"><span class="type-icon"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-cloud-download"/></svg></span>Firmware · OTA</div>
+          <div class="work-body"><h3>Protected OTA Update Prototype</h3><p>A device-to-server update flow using MQTT over TLS, compression, and authenticated encryption. I’m still researching a steganography layer for it.</p><ul class="chips" aria-label="Stack"><li>C</li><li>MQTT / TLS</li><li>AES-GCM</li></ul></div>
+          <div class="work-meta"><span class="status status-research"><i aria-hidden="true"></i> researching</span><span class="work-num" aria-hidden="true">05</span></div>
         </li>
       </ol>
     </section>
 
+    <!-- ============ VIDEOS ============ -->
     <section class="videos-section section-pad" id="videos" aria-labelledby="videos-title">
       <div class="section-heading reveal">
-        <div><p class="eyebrow">VIDEO DEMONSTRATIONS</p><h2 id="videos-title">See the work <span>in motion.</span></h2></div>
-        <p class="section-intro">Short recorded walkthroughs of the labs and tools above—setup, behavior under test, and what the results show.</p>
+        <div><p class="eyebrow">Demos</p><h2 id="videos-title">Easier to show <em>than to explain.</em></h2></div>
+        <p class="section-intro">Short recordings of a few projects actually running: the setup, what happens, and what I took away from it.</p>
       </div>
       <div class="video-grid" id="videoGrid"></div>
-      <p class="video-empty" id="videoEmpty">Video demonstrations are coming soon.</p>
+      <p class="video-empty" id="videoEmpty"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clapperboard"/></svg>I’m still recording these. Check back soon.</p>
     </section>
 
+    <!-- ============ ABOUT ============ -->
     <section class="about-section section-pad" id="about" aria-labelledby="about-title">
       <div class="about-panel reveal">
-        <div class="about-label"><p class="eyebrow">THE PERSON BEHIND THE LABS</p><h2 id="about-title">Curiosity, with<br><span>a systems view.</span></h2></div>
+        <div class="about-label">
+          <!-- To use a photo: replace the <span class="portrait-initials"> with
+               <img src="me.jpg" alt="Portrait of me" width="320" height="380"> -->
+          <figure class="portrait">
+            <span class="portrait-initials" aria-hidden="true">AI</span>
+            <figcaption><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-map-pin"/></svg>Cairo, Egypt</figcaption>
+          </figure>
+        </div>
         <div class="about-copy">
-          <p>I’m a software engineer moving deeper into cybersecurity research. My background spans backend and application development, embedded systems, and security testing, which helps me connect software behavior to the devices and networks around it.</p>
-          <p>I’m especially interested in practical security work: building a small lab, asking a precise question, and documenting what the evidence shows.</p>
+          <p class="eyebrow">A bit about me</p>
+          <h2 id="about-title">Curious first, <em>security second.</em></h2>
+          <p>I started out as a software engineer, building backends and applications, and along the way kept getting pulled toward embedded systems and security testing. That mix turned out to be useful: it helps me connect what the code is doing to the devices and networks around it.</p>
+          <p>These days I’m moving deeper into cybersecurity research. What I enjoy most is the practical side: setting up a small lab, asking one precise question, and documenting honestly what the evidence shows.</p>
           <dl class="credential-row">
-            <div><dt>PenTest+</dt><dd>CompTIA certification</dd></div>
-            <div><dt>MBA</dt><dd>Crisis Management</dd></div>
-            <div><dt>MSc Student</dt><dd>Cybersecurity</dd></div>
+            <div><dt><svg class="icon cred-icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>PenTest+</dt><dd>CompTIA certification</dd></div>
+            <div><dt><svg class="icon cred-icon" aria-hidden="true" focusable="false"><use href="#i-briefcase"/></svg>MBA</dt><dd>Crisis Management</dd></div>
+            <div><dt><svg class="icon cred-icon" aria-hidden="true" focusable="false"><use href="#i-graduation-cap"/></svg>MSc</dt><dd>Cybersecurity, in progress</dd></div>
           </dl>
         </div>
       </div>
     </section>
 
+    <!-- ============ CONTACT ============ -->
     <section class="contact-section section-pad" aria-labelledby="contact-title">
       <div class="reveal">
-        <p class="eyebrow">LET’S EXCHANGE IDEAS</p>
-        <h2 id="contact-title">Have a system<br>worth <span>understanding?</span></h2>
-        <p class="contact-copy">I’m interested in research conversations and opportunities around embedded, automotive, and robotics security.</p>
-        <a class="button primary" href="https://github.com/th3-black-jackal" rel="me noopener">Find me on GitHub <span aria-hidden="true">↗</span></a>
+        <p class="eyebrow">Let’s talk</p>
+        <h2 id="contact-title">Got a system you’re <em>curious about?</em></h2>
+        <p class="contact-copy">I always enjoy talking shop about embedded, automotive, or robotics security, whether it’s a research idea, an opportunity, or just something odd you noticed. The easiest way to reach me is on GitHub.</p>
+        <a class="button primary" href="https://github.com/th3-black-jackal" rel="me noopener">Find me on GitHub <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
       </div>
     </section>
   </main>
 
   <footer>
     <a class="wordmark" href="#top" aria-label="Back to top"><span class="mark" aria-hidden="true">AI</span></a>
-    <span>IoT · AUTOMOTIVE · ROBOTICS SECURITY</span>
-    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    <span>Made in Cairo, one small lab at a time.</span>
+    <a href="#top">Back to top <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg></a>
   </footer>
 
   <script src="videos.js"></script>
