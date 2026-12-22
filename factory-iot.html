@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Smart factory IoT network explorer">
 <meta property="og:description" content="Hover any machine on a 3D factory floor to see its components and how they talk: Modbus, OPC UA, MQTT, HTTP and CAN.">
-<!-- Replace https://YOUR-SITE-URL with your published address (same as on index.html). -->
+<!-- Replace https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio with your published address (same as on index.html). -->
 <meta property="og:image" content="https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/images/factory-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <title>Smart factory IoT network explorer · Notes from my labs</title>
@@ -70,6 +70,9 @@ code{font:400 .9em var(--mono);color:var(--ink);background:var(--bg2);border:1px
 .tip{position:absolute;left:0;top:0;width:min(340px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;box-shadow:0 18px 44px rgba(0,0,0,.45);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:3;max-height:calc(100% - 24px);overflow:auto}
 .tip.on{opacity:1;transform:none}
 .tip.pinned{pointer-events:auto}
+.tip .pv{display:block;width:calc(100% + 32px);height:136px;margin:-14px -16px 10px;border-bottom:1px solid var(--line);background:radial-gradient(90% 90% at 50% 40%,#22303f,#0d151f)}
+.tip .x{z-index:1}
+@media(max-width:600px){.tip .pv{height:88px}}
 .tip h3{font-size:19px;margin-bottom:6px;padding-right:30px}
 .tip .sub{font:500 12px var(--mono);color:var(--sand);margin:-2px 0 8px;display:flex;align-items:center;gap:6px}
 .tip .sub .icon{width:14px;height:14px}
@@ -199,12 +202,14 @@ aside h2{font-size:17px;margin-bottom:10px}
 </section>
 
 <footer class="foot">
-  <p>An illustrative factory, not a specific site. Machine readings are simulated. The layout follows a common pattern: fieldbuses inside machines, OPC UA and MQTT on the plant network, and a single firewalled path to the cloud.</p>
+  <p>An illustrative factory, not a specific site. Machine readings are simulated, and the equipment models are generic, drawn from how these machines typically look rather than from a manufacturer’s CAD. The layout follows a common pattern: fieldbuses inside machines, OPC UA and MQTT on the plant network, and a single firewalled path to the cloud.</p>
   <a href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a>
 </footer>
 
 <script src="labs-progress.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="parts-kit.js"></script>
+<script src="factory-parts.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
@@ -252,14 +257,14 @@ const MACHINES=[
   live:[['Weld current','A',182,196,0],['Wire feed','m/min',7.6,8.4,1],['Cycle time','s',41,44,1],['Arc on','%',61,68,0]],
   c:{tel:{p:[1.25,2.5,1.1],d:'Monitors weld current, voltage and wire feed for every seam, so bad welds are flagged before parts move on.'},
      hmi:{p:[1.55,1.3,1.35],d:'The cell controller’s teach pendant and panel. It runs the weld programs and reports to SCADA over OPC UA.'},
-     mc:{p:[-0.6,0.45,0.2],d:'Six joint drives in the robot base, commanded by the controller over CANopen with millisecond timing.'}}},
+     mc:{p:[-0.98,0.68,0.66],d:'Six joint drives in the controller cabinet beside the robot, commanded by the controller over CANopen with millisecond timing.'}}},
  {id:'conv',n:'Conveyor line',zone:'Production line',pos:[-1,0,0.55],box:[10,0.95,1],icon:'route',
   d:'Carries parts between stations. If it stops, the whole line stops, so jam detection matters.',
-  live:[['Belt speed','m/s',0.42,0.48,2],['Motor load','%',54,63,0],['Parts per hour','',118,126,0],['Jams today','',1,1,0,'count']],
+  live:[['Belt speed','m/s',0.42,0.48,2],['Motor load','%',54,63,0],['Parts per hour','',118,126,0],['Jams today','',1,1,0,'fixed']],
   c:{tel:{p:[2,1.15,0.55],d:'Reads belt speed, photo-eye jam sensors and motor current, and publishes them every second.'},
      hmi:{p:[-4.6,1.2,0.65],d:'A small line panel that starts and stops the conveyor and shows jam alarms. Talks OPC UA to SCADA.'},
-     mc:{p:[4.75,0.55,-0.1],d:'A variable-frequency drive (VFD) on the belt motor. The HMI sets its speed over Modbus RTU.'}}},
- {id:'pack',n:'Packaging machine',zone:'Production line',pos:[4.2,0,-3.2],box:[2.6,2.3,2],icon:'box',
+     mc:{p:[4.35,0.5,0.52],d:'A variable-frequency drive (VFD) on the belt motor. The HMI sets its speed over Modbus RTU.'}}},
+ {id:'pack',n:'Packaging machine',zone:'Production line',pos:[4.2,0,-3.2],box:[2.6,2.6,2],icon:'box',
   d:'Boxes finished housings, prints labels and palletises them. It has its own web HMI for changing product recipes.',
   live:[['Boxes per min','',11,13,0],['Label printer','',0,0,0,'ok'],['Film tension','N',44,49,0],['Recipe','',0,0,0,'recipe']],
   c:{tel:{p:[0.9,2.45,0.4],d:'Counts boxes, checks label scans and logs film tension for quality reports.'},
@@ -271,12 +276,12 @@ const MACHINES=[
   c:{tel:{p:[0.6,1.95,0.3],d:'A retrofitted energy meter with an IoT module, publishing power use over MQTT.'},
      hmi:{p:[1.3,1.05,0.5],d:'The compressor’s controller. It has no OPC UA, so the edge gateway polls it over Modbus TCP.'},
      mc:{p:[-0.8,0.5,0.85],d:'Soft starter and drive for the compressor motor, controlled over Modbus RTU.'}}},
- {id:'agv',n:'AGV (autonomous mobile robot)',zone:'Aisle',pos:[-2,0,3.1],box:[1.3,0.9,0.9],icon:'truck',mobile:true,
+ {id:'agv',n:'AGV (autonomous mobile robot)',zone:'Aisle',pos:[-2,0,3.1],box:[1.4,1.1,0.95],icon:'truck',mobile:true,
   d:'Drives finished pallets from packaging to the dock. It’s on Wi-Fi, so it’s the one machine with no cable to the network.',
   live:[['Battery','%',71,74,0],['Speed','m/s',0.9,1.1,1],['Mission','',0,0,0,'mission'],['Obstacles seen','',0,2,0]],
-  c:{tel:{p:[0.2,0.82,0],d:'Publishes position, battery and obstacle data over MQTT on the plant Wi-Fi.'},
-     hmi:{p:[-0.45,0.62,0.32],d:'The onboard controller and screen. Receives missions from the fleet manager over a REST API.'},
-     mc:{p:[0.45,0.22,0.36],d:'Two wheel drives commanded over CANopen by the onboard controller.'}}}
+  c:{tel:{p:[-0.5,0.98,-0.22],d:'Publishes position, battery and obstacle data over MQTT on the plant Wi-Fi.'},
+     hmi:{p:[-0.5,0.7,0.24],d:'The onboard controller and screen. Receives missions from the fleet manager over a REST API.'},
+     mc:{p:[0.36,0.215,0.4],d:'Two wheel drives commanded over CANopen by the onboard controller.'}}}
 ];
 const INFRA=[
  {id:'switch',n:'Industrial Ethernet switch',icon:'network',p:[1.5,4.15,-0.8],
@@ -344,7 +349,7 @@ const on=Object.fromEntries(Object.keys(PROTO).map(k=>[k,true]));
 /* ---------- live (simulated) readings ---------- */
 const MISSIONS_AGV=['Pallet 118 → dock 2','Return to charger','Pallet 119 → dock 1'];
 function reading(m,row,k){const [name,unit,lo,hi,dp,kind]=row;
-  if(kind==='ok')return 'OK';if(kind==='recipe')return 'HSG-200';if(kind==='mission')return MISSIONS_AGV[Math.floor(Date.now()/9000)%3];
+  if(kind==='ok')return 'OK';if(kind==='fixed')return String(lo);if(kind==='recipe')return 'HSG-200';if(kind==='mission')return MISSIONS_AGV[Math.floor(Date.now()/9000)%3];
   if(kind==='count'){const base=lo+Math.floor((Date.now()/1000)%3600/(name.startsWith('Run')?3600:30));return base.toLocaleString('en-GB')+(unit?' '+unit:'')}
   const t=Date.now()/1000,v=lo+(hi-lo)*(0.5+0.35*Math.sin(t*0.7+k*1.9+m.id.length)+0.15*Math.sin(t*2.3+k));
   return v.toFixed(dp)+(unit?' '+unit:'')}
@@ -376,16 +381,16 @@ const linkRow=(l,self)=>{const other=l.from===self||machineOf(l.from)===self?l.t
   return `<li>${pchip(l.p)}<span>${dir} <b>${esc(nameOf(other))}</b></span></li>`};
 function machineTip(m){
   const comps=COMPS.filter(c=>c.m===m);
-  return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><h3>${esc(m.n)}</h3><p class="sub">${ic('map-pin')}${esc(m.zone)}</p><p>${esc(m.d)}</p>
+  return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><canvas class="pv" aria-hidden="true"></canvas><h3>${esc(m.n)}</h3><p class="sub">${ic('map-pin')}${esc(m.zone)}</p><p>${esc(m.d)}</p>
   <h4>Components</h4><ul>${comps.map(c=>`<li><span class="cdot" style="background:${CT[c.t].c}"></span><b>${CT[c.t].n}</b>${[...new Set(linksOf(c.id).map(l=>l.p))].map(pchip).join('')}</li>`).join('')}</ul>
   <h4>Live readings <span class="sim">simulated</span></h4><dl class="live" id="live">${liveHtml(m)}</dl>
   <p class="hintline">${tip.classList.contains('pinned')?'':'Click to pin · double-click to fly to it'}</p>`}
 const liveHtml=m=>m.live.map((r,k)=>`<dt>${esc(r[0])}</dt><dd>${esc(reading(m,r,k))}</dd>`).join('');
 function compTip(c){const ls=linksOf(c.id);
-  return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><h3>${esc(CT[c.t].n)}</h3><p class="sub">${ic(c.m.icon)}${esc(c.m.n)}</p><p>${esc(c.d)}</p>
+  return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><canvas class="pv" aria-hidden="true"></canvas><h3>${esc(CT[c.t].n)}</h3><p class="sub">${ic(c.m.icon)}${esc(c.m.n)}</p><p>${esc(c.d)}</p>
   <h4>Talks to</h4><ul>${ls.map(l=>linkRow(l,c.id)).join('')}</ul>`}
 function infraTip(n){const ls=linksOf(n.id);
-  return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><h3>${esc(n.n)}</h3><p>${esc(n.d)}</p>
+  return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><canvas class="pv" aria-hidden="true"></canvas><h3>${esc(n.n)}</h3><p>${esc(n.d)}</p>
   ${ls.length?`<h4>Connections</h4><ul>${ls.map(l=>linkRow(l,n.id)).join('')}</ul>`:''}<div class="sec">${ic('shield-alert')}<span>${esc(n.sec)}</span></div>`}
 function linkTip(l){const p=PROTO[l.p];
   return `<button class="x" type="button" aria-label="Close card">${ic('x')}</button><h3>${esc(l.what)}</h3><div style="margin-bottom:8px">${pchip(l.p)}</div>
@@ -393,7 +398,7 @@ function linkTip(l){const p=PROTO[l.p];
   <div class="sec">${ic('shield-alert')}<span>${esc(p.sec)}</span></div>`}
 function tipFor(id){if(id.startsWith('l')&&LINKS.find(l=>l.id===id))return linkTip(LINKS.find(l=>l.id===id));const n=NODE[id];return MACHINES.includes(n)?machineTip(n):n.m?compTip(n):infraTip(n)}
 
-if(!window.THREE||!THREE.OrbitControls){$('#status').textContent='The 3D library could not load. Check your connection and reload.';$('#status').classList.add('err')}
+if(!window.THREE||!THREE.OrbitControls||!window.FactoryParts){$('#status').textContent='The 3D library could not load. Check your connection and reload.';$('#status').classList.add('err')}
 else{
 /* ================= scene ================= */
 const view=$('#viewer');
@@ -401,41 +406,41 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 view.prepend(renderer.domElement);
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(38,1,0.1,200);
-const HOME={pos:new THREE.Vector3(5.2,14,23.5),target:new THREE.Vector3(2,0.8,-0.2)};
+const camera=new THREE.PerspectiveCamera(38,1,0.05,150);
+const HOME={pos:new THREE.Vector3(4,14,25),target:new THREE.Vector3(1,0.9,-0.2)};
 camera.position.copy(HOME.pos);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.target.copy(HOME.target);controls.enableDamping=true;controls.minDistance=3;controls.maxDistance=62;controls.maxPolarAngle=Math.PI*0.49;
+controls.target.copy(HOME.target);controls.enableDamping=true;controls.minDistance=0.9;controls.maxDistance=62;controls.maxPolarAngle=Math.PI*0.49;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let traffic=!reduce;
 controls.addEventListener('start',()=>{flight=null});
-scene.add(new THREE.HemisphereLight(0xffffff,0x334455,0.9));
+scene.environment=PartKit.environment(renderer);
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.7));
 const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(6,14,8);scene.add(sun);
 
 /* materials */
-const shell=(c,o)=>new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide,roughness:0.5,metalness:0.2});
+const shell=(c,o)=>new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide,roughness:0.5,metalness:0.2,envMapIntensity:0.3});
 const edge=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o});
 const M={wall:shell(0x9fb3c8,0.05),wallE:edge(0x6f8399,0.45),mach:shell(0xa9bccd,0.16),machE:edge(0x9fb6cc,0.6),dark:shell(0x1a2836,0.5),glass:shell(0x54ddce,0.05),glassE:edge(0x54ddce,0.3),tray:shell(0x8a9bb0,0.22),trayE:edge(0x8a9bb0,0.35)};
-const machineMats=[];
 function box(w,h,d,p,mat,em,parent,rot){const g=new THREE.BoxGeometry(w,h,d),o=new THREE.Group();const me=new THREE.Mesh(g,mat);o.add(me);if(em)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),em));o.position.set(...p);if(rot)o.rotation.set(...rot);(parent||scene).add(o);return o}
 function cyl(r1,r2,h,p,mat,em,parent,rot,seg){const g=new THREE.CylinderGeometry(r1,r2,h,seg||24),o=new THREE.Group();o.add(new THREE.Mesh(g,mat));if(em)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,30),em));o.position.set(...p);if(rot)o.rotation.set(...rot);(parent||scene).add(o);return o}
 
 /* ---------- building ---------- */
-const W=22,Dp=14,H=5;
-{const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,Dp),new THREE.MeshStandardMaterial({color:0x101a24,roughness:0.95}));fl.rotation.x=-Math.PI/2;scene.add(fl);
+const W=22,Dp=14,H=5;let fittings;
+{const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,Dp),new THREE.MeshStandardMaterial({color:0x16212c,roughness:0.95,envMapIntensity:0.25}));fl.rotation.x=-Math.PI/2;scene.add(fl);
  const grid=new THREE.GridHelper(22,22,0x2c4252,0x1e2d3a);grid.position.y=0.005;grid.scale.z=Dp/W;scene.add(grid);
  // walls: back and left walls drawn faintly, outline of the whole hall
  const hall=new THREE.BoxGeometry(W,H,Dp);const outline=new THREE.LineSegments(new THREE.EdgesGeometry(hall),M.wallE);outline.position.y=H/2;scene.add(outline);
  [[0,H/2,-Dp/2,W,H,0.05],[-W/2,H/2,0,0.05,H,Dp]].forEach(([x,y,z,w,h,d])=>box(w,h,d,[x,y,z],M.wall,null));
- // columns and roof trusses
- const colM=shell(0xa9bccd,0.08),colE=edge(0x6f8399,0.3);
- for(let x=-W/2;x<=W/2+0.01;x+=W/4){[-Dp/2,Dp/2].forEach(z=>box(0.22,H,0.22,[x,H/2,z],z>0?colM:M.mach,z>0?colE:M.wallE));
-   const pts=[new THREE.Vector3(x,H,-Dp/2),new THREE.Vector3(x,H+1.3,0),new THREE.Vector3(x,H,Dp/2)];scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),M.wallE))}
- [[-Dp/2,H],[0,H+1.3],[Dp/2,H]].forEach(([z,y])=>scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-W/2,y,z),new THREE.Vector3(W/2,y,z)]),M.wallE)));
+ // front columns and rafters stay as faint outlines, so they never hide the floor
+ const colM=shell(0xa9bccd,0.05),colE=edge(0x6f8399,0.3);
+ for(let x=-W/2;x<=W/2+0.01;x+=W/4){box(0.2,H,0.2,[x,H/2,Dp/2],colM,colE);
+   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,H+1.3,0),new THREE.Vector3(x,H,Dp/2)]),M.wallE))}
+ [[0,H+1.3],[Dp/2,H]].forEach(([z,y])=>scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-W/2,y,z),new THREE.Vector3(W/2,y,z)]),M.wallE)));
+ // steel columns, lattice trusses, ladder cable trays, lamps, air main, door, racks, desk
+ fittings=FactoryParts.building();scene.add(fittings.group);
  // control room (glass)
  const cr=box(3.8,2.8,5.4,[8.1,1.4,3.6],M.glass,M.glassE);
- box(0.9,0.75,0.6,[7.6,0.38,4.6],M.mach,M.machE);                   // desk
- box(2.6,2,0.7,[8.8,1,1.3],M.dark,M.machE);                          // server rack row
  // safety-yellow aisle lines
  const ym=new THREE.MeshBasicMaterial({color:0xd9b84a,transparent:true,opacity:0.55});
  [[-1,2.2],[-1,4.3]].forEach(([x,z])=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(13,0.08),ym);s.rotation.x=-Math.PI/2;s.position.set(x,0.01,z);scene.add(s)});
@@ -443,55 +448,36 @@ const W=22,Dp=14,H=5;
  const label=(txt,x,z,w)=>{const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');g.font='600 30px "DM Mono", monospace';g.fillStyle='rgba(159,182,204,0.55)';g.textBaseline='middle';g.fillText(txt,8,32);
    const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/8),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,0.02,z);scene.add(m)};
  label('PRODUCTION LINE',-6.6,-5.4,5.2);label('AISLE',-1.2,4.95,3);label('UTILITIES',-9.3,6.2,3.6);label('CONTROL ROOM',7.5,5.9,3.2);
- // cable trays: main run along the hall, drops to each machine row and into the control room
- const TRAY_Y=4.05;
- [[0,TRAY_Y,-0.8,19,0.06,0.5],[8.95,TRAY_Y,2.2,0.5,0.06,6.1],[-6,TRAY_Y,-2,0.5,0.06,2.4],[-1.4,TRAY_Y,-2,0.5,0.06,2.4],[4.2,TRAY_Y,-2,0.5,0.06,2.4],[-8,TRAY_Y,1.6,0.5,0.06,4.8]].forEach(([x,y,z,w,h,d])=>box(w,h,d,[x,y,z],M.tray,M.trayE));
 }
 
-/* ---------- machines (simple phantom shapes) ---------- */
+/* ---------- machines: detailed models from factory-parts.js ---------- */
 const mGroups={};
-function machineShell(m){const g=new THREE.Group();g.position.set(...m.pos);scene.add(g);mGroups[m.id]=g;const mm=shell(0xa9bccd,0.16),me=edge(0x9fb6cc,0.6),md=shell(0x1a2836,0.5);m.mats=[mm,me,md];
-  const B=(w,h,d,p,mat,em,rot)=>box(w,h,d,p,mat||mm,em===undefined?me:em,g,rot),Cy=(a,b,h,p,rot,seg)=>cyl(a,b,h,p,mm,me,g,rot,seg);
-  if(m.id==='cnc'){B(2.4,1.9,1.8,[0,0.95,0]);B(1.2,0.8,0.05,[0.2,1.2,0.91],md,null);B(0.5,0.7,0.5,[-0.6,2.25,-0.3]);Cy(0.12,0.12,0.5,[-0.6,1.65,-0.3])}
-  if(m.id==='weld'){B(3,2.2,2.6,[0,1.1,0],shell(0xf0cf9c,0.03),edge(0xf0cf9c,0.35));B(1.4,0.8,1,[0.5,0.4,-0.6]);
-    Cy(0.32,0.38,0.35,[-0.6,0.18,0.2]);const arm=new THREE.Group();arm.position.set(-0.6,0.35,0.2);g.add(arm);
-    const a1=cyl(0.11,0.13,1.1,[0,0.55,0],mm,me,arm);const el=new THREE.Group();el.position.set(0,1.1,0);el.rotation.z=-1.1;arm.add(el);cyl(0.09,0.1,1,[0,0.5,0],mm,me,el);
-    const wr=new THREE.Group();wr.position.set(0,1,0);wr.rotation.z=-0.9;el.add(wr);cyl(0.05,0.07,0.4,[0,0.2,0],mm,me,wr);m.arm={arm,el}}
-  if(m.id==='conv'){B(10,0.12,0.9,[0,0.85,0]);for(let x=-4.8;x<=4.81;x+=1.2)B(0.06,0.8,0.8,[x,0.42,0],mm,me);
-    m.parts=[];for(let k=0;k<5;k++){const p=box(0.35,0.25,0.35,[0,1.04,0],shell(0xcbef8a,0.35),edge(0xcbef8a,0.7),g);p.userData.off=k/5;m.parts.push(p)}}
-  if(m.id==='pack'){B(2.6,2.2,2,[0,1.1,0]);B(0.9,0.6,0.05,[0,1.3,1.01],md,null);B(1.2,0.15,1.2,[2,0.08,0.2]);B(0.9,0.5,0.9,[2,0.4,0.2],shell(0xf0cf9c,0.2),edge(0xf0cf9c,0.5))}
-  if(m.id==='comp'){Cy(0.5,0.5,2.2,[0,0.55,-0.25],[0,0,Math.PI/2]);B(1.4,1.2,1,[0.3,1.3,0.35]);Cy(0.06,0.06,0.5,[1.2,1.1,-0.25])}
-  if(m.id==='agv'){B(1.3,0.35,0.9,[0,0.3,0]);B(1.1,0.06,0.8,[0,0.5,0],shell(0xf0cf9c,0.25),edge(0xf0cf9c,0.5));Cy(0.09,0.09,0.12,[0.5,0.58,0]);
-    [[-0.45,0.4],[0.45,0.4],[-0.45,-0.4],[0.45,-0.4]].forEach(([x,z])=>Cy(0.12,0.12,0.08,[x,0.12,z],[Math.PI/2,0,0]))}
+MACHINES.forEach(m=>{const g=new THREE.Group();g.position.set(...m.pos);scene.add(g);mGroups[m.id]=g;
+  m.model=FactoryParts.machine(m.id);g.add(m.model.group);const mv=m.model.moving;
+  if(mv.arm)m.arm=mv;if(mv.head)m.head=mv.head;
+  if(mv.part){m.parts=[];for(let k=0;k<5;k++){const p=mv.part.clone();p.position.set(-4.8+9.6*k/5,1.04,0);p.userData.off=k/5;m.model.group.add(p);m.parts.push(p)}}
   // invisible hit volume for the whole machine
-  const hb=new THREE.Mesh(new THREE.BoxGeometry(...m.box),new THREE.MeshBasicMaterial({visible:false}));hb.position.set(0,m.box[1]/2,0);hb.userData={id:m.id,kind:'machine'};g.add(hb);m.hit=hb;
-}
-MACHINES.forEach(machineShell);
+  const hb=new THREE.Mesh(new THREE.BoxGeometry(...m.box),new THREE.MeshBasicMaterial({visible:false}));hb.position.set(0,m.box[1]/2,0);hb.userData={id:m.id,kind:'machine'};g.add(hb);m.hit=hb});
+/* a soft glow behind each module keeps it easy to spot from across the hall */
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.35,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function addGlow(n,parent,color,size){n.glow=new THREE.SpriteMaterial({map:glowTex,color,transparent:true,opacity:0.4,depthWrite:false,blending:THREE.AdditiveBlending});const s=new THREE.Sprite(n.glow);s.scale.setScalar(size);s.position.copy(n.model.center);s.renderOrder=5;parent.add(s)}
 scene.updateMatrixWorld(true); // machine positions must be applied before cables are routed from them
-// make every machine part fade together when another machine is focused
-MACHINES.forEach(m=>{mGroups[m.id].traverse(o=>{if(o.material&&o.material.transparent&&o.material.visible!==false){o.material=o.material.clone();o.userData.baseOpacity=o.material.opacity}})});
 
 /* ---------- infrastructure ---------- */
-const infraMesh={};
-const IG={switch:()=>new THREE.BoxGeometry(0.7,0.22,0.4),ap:()=>new THREE.CylinderGeometry(0.22,0.26,0.08,24),scada:()=>new THREE.BoxGeometry(0.6,1.1,0.5),edge:()=>new THREE.BoxGeometry(0.6,0.9,0.5),broker:()=>new THREE.BoxGeometry(0.6,0.9,0.5),
-  eng:()=>new THREE.BoxGeometry(0.55,0.35,0.05),fw:()=>new THREE.BoxGeometry(0.12,0.5,0.7),cloud:()=>new THREE.SphereGeometry(0.9,20,14)};
-INFRA.forEach(n=>{const mat=new THREE.MeshStandardMaterial({color:0x9fb6cc,emissive:0x54ddce,emissiveIntensity:0.12,transparent:true,opacity:0.85,roughness:0.4});
-  const g=IG[n.id]();const me=new THREE.Mesh(g,mat);me.position.set(...n.p);if(n.id==='cloud'){me.scale.set(1.5,0.7,1)}scene.add(me);
-  const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),edge(0x54ddce,0.5));me.add(e);me.userData={id:n.id,kind:'infra'};n.mesh=me;n.mat=mat;infraMesh[n.id]=me});
+INFRA.forEach(n=>{n.model=FactoryParts.infra(n.id);n.mesh=new THREE.Group();n.mesh.position.set(...n.p);n.mesh.add(n.model.group);scene.add(n.mesh);if(n.id!=='cloud')addGlow(n,n.mesh,0x54ddce,1.3)});
 
 /* ---------- components on each machine ---------- */
-const CG={tel:new THREE.SphereGeometry(0.13,20,14),hmi:new THREE.BoxGeometry(0.34,0.24,0.05),mc:new THREE.CylinderGeometry(0.13,0.13,0.16,20)};
 const hitGeo=new THREE.SphereGeometry(0.28,10,8),hitMat=new THREE.MeshBasicMaterial({visible:false});
 const hits=[];
-COMPS.forEach(c=>{const col=new THREE.Color(CT[c.t].c);c.mat=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.45,transparent:true,opacity:1,roughness:0.35});
-  const g=mGroups[c.m.id],me=new THREE.Mesh(CG[c.t],c.mat);me.position.set(...c.p);if(c.t==='mc')me.rotation.x=Math.PI/2;g.add(me);c.mesh=me;
+COMPS.forEach(c=>{const g=mGroups[c.m.id];c.model=FactoryParts.comp(c.t,c.m.id,CT[c.t].c);c.mesh=new THREE.Group();c.mesh.position.set(...c.p);c.mesh.add(c.model.group);g.add(c.mesh);addGlow(c,c.mesh,CT[c.t].c,1);
   const h=new THREE.Mesh(hitGeo,hitMat);h.position.set(...c.p);h.userData={id:c.id,kind:'comp'};g.add(h);hits.push(h)});
 INFRA.forEach(n=>{const h=new THREE.Mesh(new THREE.SphereGeometry(n.id==='cloud'?1.2:0.45,10,8),hitMat);h.position.set(...n.p);h.userData={id:n.id,kind:'infra'};scene.add(h);hits.push(h)});
 
 /* ---------- links: cables along the trays, dashed radio for Wi-Fi ---------- */
 const TRAY_Y=4.05,MAIN_Z=-0.8,CR_X=8.95;
 const LANE={modbus:-2,opcua:-1,mqtt:0,http:1,can:2};
-const worldPos=id=>{const n=NODE[id];if(n.m){const v=new THREE.Vector3(...n.p);return mGroups[n.m.id].localToWorld(v)}return new THREE.Vector3(...n.p)};
+// cables plug into the back of an HMI, not its screen
+const worldPos=id=>{const n=NODE[id];if(n.m){const v=new THREE.Vector3(...n.p);if(n.t==='hmi'&&!n.m.mobile)v.z-=0.08;return mGroups[n.m.id].localToWorld(v)}return new THREE.Vector3(...n.p)};
 function trayPath(a,b,lane){ // from a floor/machine point up to the tray, along it, and down to b
   const o=lane*0.07,y=TRAY_Y+0.1+o*0.4;const pts=[a.clone()];
   const up=(p,zTo)=>{pts.push(new THREE.Vector3(p.x,y,p.z));if(Math.abs(p.z-zTo)>0.01)pts.push(new THREE.Vector3(p.x,y,zTo))};
@@ -518,7 +504,7 @@ LINKS.forEach((l,k)=>{const col=new THREE.Color(PROTO[l.p].c);l.mat=new THREE.Me
   const add=(curve,r)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,curve.curves?curve.curves.length*8:40),r||0.022,6,false),l.mat);linkGroup.add(m);
     const h=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(12,curve.curves?curve.curves.length*4:20),0.13,5,false),hitMat);h.userData={id:l.id,kind:'link'};linkGroup.add(h);hits.push(h);l.parts.push(m,h);return curve};
   if(l.internal){ // a short cable inside the machine, in the machine's own frame so it moves with the AGV
-    const g=mGroups[NODE[l.from].m.id],a=new THREE.Vector3(...NODE[l.from].p),b=new THREE.Vector3(...NODE[l.to].p),mid=a.clone().add(b).multiplyScalar(0.5);mid.y=Math.min(a.y,b.y)-0.05;
+    const g=mGroups[NODE[l.from].m.id],a=new THREE.Vector3(...NODE[l.from].p),b=new THREE.Vector3(...NODE[l.to].p);if(!l.from.startsWith('agv')){a.y-=l.from==='comp-hmi'?0.17:0.27;b.y-=0.2}const mid=a.clone().add(b).multiplyScalar(0.5);mid.y=Math.min(a.y,b.y)-0.05;if(!l.from.startsWith('agv'))mid.z=Math.max(a.z,b.z)+0.45;
     const curve=new THREE.QuadraticBezierCurve3(a,mid,b);const m=new THREE.Mesh(new THREE.TubeGeometry(curve,24,0.02,6,false),l.mat);g.add(m);
     const h=new THREE.Mesh(new THREE.TubeGeometry(curve,12,0.1,5,false),hitMat);h.userData={id:l.id,kind:'link'};g.add(h);hits.push(h);l.parts.push(m,h);l.curve=curve;l.space=g;
   }else if(l.wifi){ // dashed radio hop from the AGV to the access point, then cable from the AP
@@ -546,9 +532,11 @@ function apply(){
   LINKS.forEach(l=>{const vis=visibleLink(l),mine=!rel||rel.has(l.id);l.parts.forEach(p=>p.visible=vis);l.pk.forEach(p=>p.visible=vis&&traffic&&(!rel||mine));
     l.mat.opacity=!rel?0.8:mine?1:0.06;if(l.radio)l.radio.material.opacity=!rel?0.9:mine?1:0.06;
     const r=mine&&rel?1.9:1;l.parts.forEach(p=>{if(p.isMesh&&p.material===l.mat)p.scale.setScalar(1)});});
-  COMPS.forEach(c=>{const mine=!rel||rel.has(c.id);c.mat.opacity=mine?1:0.15;c.mat.emissiveIntensity=c.id===hot?1:0.45;c.mesh.scale.setScalar(c.id===hot?1.5:1)});
-  MACHINES.forEach(m=>{const mine=!rel||rel.has(m.id);mGroups[m.id].traverse(o=>{if(o.userData.baseOpacity!=null&&o.material&&!COMPS.some(c=>c.mat===o.material))o.material.opacity=o.userData.baseOpacity*(mine?(hot===m.id?1.8:1):0.3)})});
-  INFRA.forEach(n=>{const mine=!rel||rel.has(n.id);n.mat.opacity=mine?0.9:0.15;n.mat.emissiveIntensity=n.id===hot?0.8:0.12});
+  const lit=(n,mine,dim)=>{PartKit.fade(n.model.mats,mine?1:dim);if(n.glow)n.glow.opacity=!rel?0.4:n===NODE[hot]?0.12:mine?0.35:0.03};
+  COMPS.forEach(c=>{lit(c,!rel||rel.has(c.id),0.12);c.mesh.scale.setScalar(c.id===hot?1.2:1)});
+  // inspecting one module: its machine steps back a little so the module stands out
+  MACHINES.forEach(m=>lit(m,!rel||(rel.has(m.id)&&!(NODE[hot]&&NODE[hot].m===m)),NODE[hot]&&NODE[hot].m===m?0.28:0.13));
+  INFRA.forEach(n=>lit(n,!rel||rel.has(n.id),0.12));
   document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('act',b.dataset.id===hot));
 }
 function show(id,anc){
@@ -579,8 +567,12 @@ $('#homeBtn').addEventListener('click',()=>{pinned=null;show(null);flight={t0:pe
 
 function focusPoint(id){const n=NODE[id];if(MACHINES.includes(n))return mGroups[n.id].localToWorld(new THREE.Vector3(0,n.box[1]/2,0));
   if(n&&n.m)return worldPos(id);if(n&&n.p)return new THREE.Vector3(...n.p);const l=LINKS.find(x=>x.id===id);return worldPos(l.from).add(worldPos(l.to)).multiplyScalar(0.5)}
-function flyTo(id){const t=focusPoint(id),n=NODE[id],dist=MACHINES.includes(n)?Math.max(5,n.box[0]*1.3+3):n&&n.id==='cloud'?9:4.2;
-  const dir=camera.position.clone().sub(controls.target).normalize();
+
+function flyTo(id){const t=focusPoint(id),n=NODE[id],dist=MACHINES.includes(n)?Math.max(4.2,n.box[0]*0.8+4):n&&n.id==='cloud'?7:Math.max(1.5,Math.min(3.4,n.model.radius*4.4));
+  if(n.model&&!MACHINES.includes(n))t.add(n.model.center);
+  const dir=(id==='fw'?new THREE.Vector3(-1,0.25,0.45):id==='switch'?new THREE.Vector3(0.3,0.25,1):id==='ap'?new THREE.Vector3(0.4,-0.35,1):new THREE.Vector3(0.42,0.42,1)).normalize(); // everything on the floor faces the aisle
+  // leave room for the card: put the item in the right-hand part of the view
+  if(view.clientWidth>700)t.add(new THREE.Vector3(-dir.z,0,dir.x).normalize().multiplyScalar(dist*0.17));
   flight={t0:performance.now(),ft:controls.target.clone(),fc:camera.position.clone(),tt:t,tc:t.clone().add(dir.multiplyScalar(dist))};
   if(reduce){controls.target.copy(flight.tt);camera.position.copy(flight.tc);flight=null}}
 
@@ -602,6 +594,21 @@ cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 cv.addEventListener('click',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const id=pick(e);if(id)pin(id);else{pinned=null;show(null)}});
 cv.addEventListener('dblclick',e=>{const id=pick(e);if(!id)return;if(!NODE[id]){pin(id);return}pin(machineOf(id)||id,true)});
 
+/* ---------- close-up of the current item, turning slowly inside its card ---------- */
+const pvScene=new THREE.Scene();pvScene.environment=scene.environment;pvScene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.7));
+{const d=new THREE.DirectionalLight(0xffffff,0.8);d.position.set(3,6,4);pvScene.add(d)}
+const pvCam=new THREE.PerspectiveCamera(30,2,0.02,60);let pvId=null,pvObj=null,pvT=0;
+function drawPreview(now){
+  const c=hot&&NODE[hot]&&tip.querySelector('canvas.pv');if(!c)return;const P=NODE[hot].model;
+  if(pvId!==hot||!c.dataset.on){if(pvObj)pvScene.remove(pvObj);pvObj=P.group.clone();pvScene.add(pvObj);pvId=hot;pvT=now;c.dataset.on=1;c.width=c.clientWidth*2;c.height=c.clientHeight*2}
+  const el=renderer.domElement,pr=renderer.getPixelRatio(),w=Math.min(c.width,el.width),h=Math.min(c.height,el.height);if(!w||!h)return;
+  const a=(hot==='fw'?2.7:1.1)+(reduce?0:Math.sin((now-pvT)/2600)*0.9);pvCam.aspect=w/h;pvCam.updateProjectionMatrix();
+  pvCam.position.set(Math.cos(a),0.42,Math.sin(a)).normalize().multiplyScalar(P.radius*(hot==='conv'?2.1:3.3)).add(P.center);pvCam.lookAt(P.center);
+  renderer.setViewport(0,0,w/pr,h/pr);renderer.setScissor(0,0,w/pr,h/pr);renderer.setScissorTest(true);renderer.render(pvScene,pvCam);
+  const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(el,0,el.height-h,w,h,0,0,c.width,c.height);
+  renderer.setScissorTest(false);renderer.setViewport(0,0,el.width/pr,el.height/pr);
+}
+
 /* ---------- loop ---------- */
 const v=new THREE.Vector3();
 function placeTip(){
@@ -609,14 +616,14 @@ function placeTip(){
   let x,y;const Wd=view.clientWidth,Hd=view.clientHeight;
   if(anchor.x!=null){x=anchor.x;y=anchor.y}else{v.copy(focusPoint(anchor.id)).project(camera);x=(v.x+1)/2*Wd;y=(1-v.y)/2*Hd}
   const tw=tip.offsetWidth,th=tip.offsetHeight;let lx=x+18,ly=y+18;
-  if(anchor.x==null){lx=x+44;ly=y-th/2;if(lx+tw>Wd-12)lx=x-tw-44}else{if(lx+tw>Wd-12)lx=x-tw-18;if(ly+th>Hd-12)ly=y-th-18}
+  if(anchor.x==null){const n=NODE[anchor.id],gap=n&&n.model?Math.min(Wd*0.3,Math.max(44,n.model.radius*0.75/camera.position.distanceTo(focusPoint(anchor.id))*Hd/0.69+16)):44;lx=x+gap;ly=y-th/2;if(lx+tw>Wd-12)lx=x-tw-gap}else{if(lx+tw>Wd-12)lx=x-tw-18;if(ly+th>Hd-12)ly=y-th-18}
   lx=Math.max(12,Math.min(lx,Wd-tw-12));ly=Math.max(12,Math.min(ly,Hd-th-12));
   tip.style.left=lx+'px';tip.style.top=ly+'px';
 }
 function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(size).observe(view);size();
 if(innerWidth<600){HOME.pos.set(7,34,44);camera.position.copy(HOME.pos)}
-const agv=MACHINES.find(m=>m.id==='agv'),conv=MACHINES.find(m=>m.id==='conv'),weld=MACHINES.find(m=>m.id==='weld');
+const agv=MACHINES.find(m=>m.id==='agv'),conv=MACHINES.find(m=>m.id==='conv'),weld=MACHINES.find(m=>m.id==='weld'),cnc=MACHINES.find(m=>m.id==='cnc'),pack=MACHINES.find(m=>m.id==='pack');
 let simT=0,last=performance.now();
 function tick(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
@@ -627,7 +634,8 @@ function tick(now){
     // AGV drives up and down the aisle, unless you're inspecting it
     if(!busy){const t=simT*0.12;mGroups.agv.position.x=-2+3.8*Math.sin(t);mGroups.agv.rotation.y=Math.cos(t)>=0?0:Math.PI}
     conv.parts.forEach(p=>{const u=(simT*0.06+p.userData.off)%1;p.position.x=-4.8+9.6*u});
-    if(weld.arm){weld.arm.arm.rotation.y=Math.sin(simT*0.8)*0.6;weld.arm.el.rotation.z=-1.1+Math.sin(simT*1.3)*0.15}
+    weld.arm.arm.rotation.y=0.63+Math.sin(simT*0.8)*0.3;weld.arm.el.rotation.z=-1.72+Math.sin(simT*1.3)*0.05;
+    cnc.head.position.x=0.1+Math.sin(simT*0.9)*0.14;cnc.head.position.y=1.5+Math.sin(simT*1.7)*0.03;pack.head.position.x=-0.2+Math.sin(simT*0.7)*0.45;pack.head.position.y=1.84+Math.cos(simT*1.4)*0.08;
     LINKS.forEach(l=>{if(!l.pk[0].visible)return;l.pk.forEach(p=>{let u=(simT*l.speed+p.userData.off)%1;
       if(l.wifi){ // radio hop first if the AGV sends, last if it receives
         const a=worldPos(l.agvEnd),ap=new THREE.Vector3(...NODE.ap.p),hop=0.3;
@@ -636,7 +644,7 @@ function tick(now){
       }else p.position.copy(l.curve.getPointAt(u))})});
   }
   LINKS.forEach(l=>{if(l.radio)updateRadio(l)});
-  renderer.render(scene,camera);placeTip();
+  drawPreview(now);renderer.render(scene,camera);placeTip();
   raf=running?requestAnimationFrame(tick):0;
 }
 let raf=0,running=true,inView=true;
@@ -644,7 +652,7 @@ function setRunning(){const r=inView&&!document.hidden;if(r===running)return;run
 new IntersectionObserver(([e])=>{inView=e.isIntersecting;setRunning()}).observe(view);
 document.addEventListener('visibilitychange',setRunning);
 apply();$('#status').remove();raf=requestAnimationFrame(tick);
-window.__factory={camera,controls,renderer,scene,pin,show}; // handy for testing
+window.__factory={camera,controls,renderer,scene,pin,show,ids:Object.keys(NODE)}; // handy for testing
 }
 }
 </script>

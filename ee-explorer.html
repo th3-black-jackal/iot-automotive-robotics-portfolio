@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Vehicle E/E architecture explorer">
 <meta property="og:description" content="Hover any ECU, sensor or port in a 3D car to see what it does and which network it talks on.">
-<!-- Replace https://YOUR-SITE-URL with your published address (same as on index.html). -->
-<meta property="og:image" content="https://https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/images/ee-explorer-preview.jpg">
+<!-- Replace https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio with your published address (same as on index.html). -->
+<meta property="og:image" content="https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/images/ee-explorer-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <title>Vehicle E/E architecture explorer · Notes from my labs</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1019'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='5' fill='none' stroke='%2354ddce'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='11' fill='%2354ddce' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
@@ -86,6 +86,8 @@ button,input{font:inherit;color:inherit}
   padding:14px 16px 12px;box-shadow:0 18px 44px rgba(0,0,0,.45);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:3}
 .tip.on{opacity:1;transform:none}
 .tip.pinned{pointer-events:auto}
+.tip .pv{display:block;width:calc(100% + 32px);height:140px;margin:-14px -16px 10px;border-radius:11px 11px 0 0;border-bottom:1px solid var(--line);background:radial-gradient(90% 90% at 50% 40%,#22303f,#0d151f)}
+@media(max-width:600px){.tip .pv{height:92px}}
 .tip h3{font-size:21px;margin-bottom:6px;padding-right:26px}
 .tip .loc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sand);margin-bottom:8px}
 .tip .loc .icon{width:14px;height:14px}
@@ -154,10 +156,12 @@ aside h3 .icon{width:16px;height:16px}
 .foot p{margin:0;max-width:80ch}
 .foot a{color:var(--cyan);font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:44px}
 </style>
-<footer class="foot"><p>Component positions show a typical modern sedan layout for illustration, not a specific vehicle. The car is built from simple shapes and can be swapped for a detailed glTF model.</p><a href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a></footer>
+<footer class="foot"><p>Component positions show a typical modern sedan layout for illustration, not a specific vehicle. Part models are generic, drawn from how these components typically look rather than from a manufacturer’s CAD, and the smallest sensors are enlarged up to twice their size so you can see them.</p><a href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a></footer>
 
 <script src="labs-progress.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="parts-kit.js"></script>
+<script src="car-parts.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
@@ -170,7 +174,7 @@ const BUS={
   conn:{n:'Connectivity',c:'#8b55d6'},
   hw:{n:'Hardwired',c:'#8a94a3'}
 };
-// x = length (+front), y = up, z = width (+ driver/left side)
+// x = length (+front), y = up, z = width (+ driver side; right-hand drive)
 const ITEMS=[
  {id:'gw',n:'Central gateway',t:'ecu',bus:['eth','can','fr','lin'],p:[[0.45,0.58,0]],loc:'Behind the centre console',
   d:'Routes and filters messages between every in-vehicle network, isolates domains for cybersecurity and runs diagnostics and over-the-air updates.',
@@ -294,10 +298,10 @@ renderList();
 
 const tip=$('#tip');
 function fillTip(i){
-  tip.innerHTML=`<button class="x" type="button" aria-label="Close card">${ICON_X}</button><h3>${i.n}</h3><div class="chips">${i.bus.map(chip).join('')}</div><div class="loc">${ICON_PIN}${i.loc}${i.p.length>1?' · '+i.p.length+' units':''}</div><p>${i.d}</p><ul>${i.s.map(x=>`<li>${x}</li>`).join('')}</ul>${DIAG[i.id]?`<div class="diag"><button class="open-diag" type="button" data-id="${i.id}"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /> <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /> <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" /></svg>Open ${DIAG_NAME[DIAG[i.id]]}</button><span>or double-click the part</span></div>`:''}`;
+  tip.innerHTML=`<button class="x" type="button" aria-label="Close card">${ICON_X}</button><canvas class="pv" aria-hidden="true"></canvas><h3>${i.n}</h3><div class="chips">${i.bus.map(chip).join('')}</div><div class="loc">${ICON_PIN}${i.loc}${i.p.length>1?' · '+i.p.length+' units':''}</div><p>${i.d}</p><ul>${i.s.map(x=>`<li>${x}</li>`).join('')}</ul>${DIAG[i.id]?`<div class="diag"><button class="open-diag" type="button" data-id="${i.id}"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /> <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /> <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" /></svg>Open ${DIAG_NAME[DIAG[i.id]]}</button><span>or double-click the part</span></div>`:''}`;
 }
 
-if(!window.THREE||!THREE.OrbitControls){$('#status').textContent='The 3D library could not load. Check your connection and reload.';$('#status').classList.add('err');}
+if(!window.THREE||!THREE.OrbitControls||!window.CarParts){$('#status').textContent='The 3D library could not load. Check your connection and reload.';$('#status').classList.add('err');}
 else{
 /* ---------- scene ---------- */
 const view=$('#viewer');
@@ -305,23 +309,22 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 view.prepend(renderer.domElement);
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(34,1,0.1,100);
-camera.position.set(5.6,3.3,5.4);
+const camera=new THREE.PerspectiveCamera(34,1,0.03,60);
+camera.position.set(4.7,2.7,4.5);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.target.set(0,0.7,0);controls.enableDamping=true;controls.minDistance=2.4;controls.maxDistance=13;controls.maxPolarAngle=Math.PI*0.52;
+controls.target.set(0,0.7,0);controls.enableDamping=true;controls.minDistance=0.45;controls.maxDistance=13;controls.maxPolarAngle=Math.PI*0.52;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 controls.autoRotate=!reduce;controls.autoRotateSpeed=0.6;
 controls.addEventListener('start',()=>{controls.autoRotate=false;flight=null});
-scene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.9));
+scene.environment=CarParts.environment(renderer);
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.7));
 const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(4,8,5);scene.add(sun);
 const grid=new THREE.GridHelper(12,24,0x54ddce,0x5b7186);grid.material.transparent=true;grid.material.opacity=0.16;scene.add(grid);
 
 /* Procedural "phantom" car. To use a real model, load a .glb with GLTFLoader,
    give it a transparent material, and keep the ITEMS positions in the same frame. */
-const shellMat=new THREE.MeshStandardMaterial({color:0x9fb3c8,transparent:true,opacity:0.13,depthWrite:false,side:THREE.DoubleSide,roughness:0.35,metalness:0.2});
+const shellMat=new THREE.MeshStandardMaterial({color:0x9fb3c8,transparent:true,opacity:0.13,depthWrite:false,side:THREE.DoubleSide,roughness:0.35,metalness:0.2,envMapIntensity:0.35});
 const edgeMat=new THREE.LineBasicMaterial({color:0x6f8399,transparent:true,opacity:0.65});
-const ghostMat=new THREE.MeshStandardMaterial({color:0x8a9bb0,transparent:true,opacity:0.08,depthWrite:false});
-const ghostEdge=new THREE.LineBasicMaterial({color:0x7d8ea3,transparent:true,opacity:0.3});
 function add(geo,mat,em,pos,rot){const m=new THREE.Mesh(geo,mat);const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo,22),em);const g=new THREE.Group();g.add(m,e);if(pos)g.position.set(...pos);if(rot)g.rotation.set(...rot);scene.add(g);return g}
 
 const S=new THREE.Shape();
@@ -342,30 +345,23 @@ const body=new THREE.ExtrudeGeometry(S,{depth:1.6,bevelEnabled:true,bevelThickne
 body.translate(0,0,-0.8);
 {const a=body.attributes.position;for(let k=0;k<a.count;k++){const y=a.getY(k);if(y>0.95){const f=1-0.22*Math.min(1,(y-0.95)/0.5);a.setZ(k,a.getZ(k)*f)}}body.computeVertexNormals()}
 add(body,shellMat,edgeMat);
-const wheel=new THREE.CylinderGeometry(0.34,0.34,0.24,30);wheel.rotateX(Math.PI/2);
-const wheelMat=new THREE.MeshStandardMaterial({color:0x2a323c,transparent:true,opacity:0.35,depthWrite:false});
-[[1.45,0.78],[1.45,-0.78],[-1.45,0.78],[-1.45,-0.78]].forEach(([x,z])=>add(wheel,wheelMat,ghostEdge,[x,0.34,z]));
-const box=(w,h,d,p)=>add(new THREE.BoxGeometry(w,h,d),ghostMat,ghostEdge,p);
-box(0.55,0.34,0.62,[1.72,0.62,0.02]);        // engine
-box(0.5,0.08,0.5,[-0.05,0.5,0.4]);box(0.5,0.08,0.5,[-0.05,0.5,-0.4]); // front seat bases
-box(0.1,0.55,0.5,[-0.32,0.8,0.4]);box(0.1,0.55,0.5,[-0.32,0.8,-0.4]);
-box(0.5,0.1,1.3,[-1.0,0.5,0]);box(0.1,0.5,1.3,[-1.28,0.78,0]);         // rear bench
-box(0.3,0.2,0.3,[1.95,0.62,-0.42]);           // 12 V battery
-box(0.12,0.1,0.18,[0.86,1.02,0.98]);box(0.12,0.1,0.18,[0.86,1.02,-0.98]); // mirrors
-add(new THREE.TorusGeometry(0.17,0.02,8,28),ghostMat,ghostEdge,[0.62,0.92,0.4],[0,Math.PI/2,-0.4]);
+/* engine, gearbox, steering, battery, wheels, brakes, suspension, seats and trim */
+const rest=CarParts.scenery();scene.add(rest.group);
 
-/* components */
-const geos={ecu:new THREE.BoxGeometry(0.17,0.06,0.13),sensor:new THREE.SphereGeometry(0.042,18,12),rf:new THREE.OctahedronGeometry(0.055),port:new THREE.BoxGeometry(0.09,0.05,0.09)};
-const hitGeo=new THREE.SphereGeometry(0.1,10,8);
+/* components: a detailed model per part (car-parts.js), with a soft glow in its network colour */
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.35,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 const hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
 const hits=[];
 ITEMS.forEach(i=>{
-  const c=new THREE.Color(BUS[i.bus[0]].c);
-  i.mat=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0.35,transparent:true,opacity:1,roughness:0.4});
-  i.meshes=i.p.map((p,k)=>{const m=new THREE.Mesh(geos[i.t],i.mat);m.position.set(...p);scene.add(m);
+  i.part=CarParts.make(i.id,BUS[i.bus[0]].c);
+  i.glow=new THREE.SpriteMaterial({map:glowTex,color:BUS[i.bus[0]].c,transparent:true,opacity:0.4,depthWrite:false,blending:THREE.AdditiveBlending});
+  const hitGeo=new THREE.SphereGeometry(Math.min(0.13,Math.max(0.07,i.part.radius*0.8)),10,8);
+  i.meshes=i.p.map((p,k)=>{const m=i.part.instance(p);scene.add(m);
+    const s=new THREE.Sprite(i.glow);s.scale.setScalar(Math.max(0.2,i.part.radius*2.6));s.renderOrder=5;m.add(s);
     const h=new THREE.Mesh(hitGeo,hitMat);h.position.set(...p);h.userData={id:i.id,k};scene.add(h);hits.push(h);return m});
   i.wires=[];
 });
+const fade=(mats,f)=>mats.forEach(m=>{const o=m.userData.o*f;m.opacity=o;m.transparent=o<1;m.depthWrite=m.userData.o===1&&f===1});
 /* harness: drop to the floor, run along it, rise to the hub */
 const wires=[];
 ITEMS.filter(i=>i.hub).forEach(i=>{
@@ -385,9 +381,10 @@ function apply(){
   const rel=new Set();
   if(hot){rel.add(hot);byId[hot].wires.forEach(w=>{rel.add(w.from);rel.add(w.to)})}
   ITEMS.forEach(i=>{
-    const vis=visible(i);i.meshes.forEach(m=>{m.visible=vis;m.scale.setScalar(i.id===hot?1.7:1)});
-    i.mat.opacity=!hot||rel.has(i.id)?1:0.18;i.mat.emissiveIntensity=i.id===hot?0.9:0.35;
+    const vis=visible(i);i.meshes.forEach(m=>{m.visible=vis;m.scale.setScalar(i.id===hot?1.25:1)});
+    fade(i.part.mats,!hot||rel.has(i.id)?1:0.12);i.glow.opacity=!hot?0.4:i.id===hot?0.16:rel.has(i.id)?0.3:0.04;
   });
+  fade(rest.mats,hot?0.22:1);
   wires.forEach(w=>{w.m.visible=on[w.bus]&&visible(byId[w.from]);const mine=hot&&(w.from===hot||w.to===hot);w.m.material.opacity=!hot?0.75:mine?1:0.07;w.m.scale.setScalar(1)});
   document.querySelectorAll('#list button,#entry button').forEach(b=>b.classList.toggle('act',b.dataset.id===hot));
 }
@@ -405,18 +402,19 @@ $('#nets').addEventListener('click',e=>{const b=e.target.closest('.net');if(!b)r
 $('#q').addEventListener('input',renderList);
 $('#list').addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b&&!pinned)show(b.dataset.id)});
 $('#list').addEventListener('mouseleave',()=>{if(!pinned)show(null)});
-$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pinned=b.dataset.id;show(pinned);tip.classList.add('pinned');flyTo(byId[pinned].p[0]);
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pinned=b.dataset.id;show(pinned);tip.classList.add('pinned');flyTo(byId[pinned].p[0],byId[pinned].part.radius);
   if(matchMedia('(max-width:900px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
 addEventListener('keydown',e=>{if(e.key==='Escape'){pinned=null;show(null)}});
 $('#entry').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
   byId[id].bus.forEach(k=>{if(!on[k]){on[k]=true;const n=document.querySelector(`.net[data-b="${k}"]`);n&&n.setAttribute('aria-pressed','true')}});renderList();
-  pinned=id;show(id);tip.classList.add('pinned');flyTo(byId[id].p[0]);
+  pinned=id;show(id);tip.classList.add('pinned');flyTo(byId[id].p[0],byId[id].part.radius);
   if(matchMedia('(max-width:900px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
 
-function flyTo(p){
+const CABIN=['hu','ic','usb','obd'];   // these face the seats, so look at them from the cabin
+function flyTo(p,r){
   controls.autoRotate=false;
-  const t=new THREE.Vector3(...p),dir=camera.position.clone().sub(controls.target).normalize();
-  flight={t0:performance.now(),ft:controls.target.clone(),fc:camera.position.clone(),tt:t,tc:t.clone().add(dir.multiplyScalar(3.4))};
+  const t=new THREE.Vector3(...p),dir=CABIN.includes(pinned)?new THREE.Vector3(-0.8,0.42,-0.42).normalize():new THREE.Vector3(p[0]>1.9?1:p[0]<-1.9?-1:0.6,0.5,p[2]<-0.1?-0.6:0.6).normalize();   // look at each part from its open side
+  flight={t0:performance.now(),ft:controls.target.clone(),fc:camera.position.clone(),tt:t,tc:t.clone().add(dir.multiplyScalar(Math.min(1.5,Math.max(0.8,(r||0.1)*7.5))))};
   if(reduce){controls.target.copy(flight.tt);camera.position.copy(flight.tc);flight=null}
 }
 
@@ -436,25 +434,39 @@ cv.addEventListener('dblclick',e=>{const h=pick(e);if(h&&DIAG[h.id])openDiagram(
 $('#list').addEventListener('dblclick',e=>{const b=e.target.closest('button');if(b&&DIAG[b.dataset.id])openDiagram(b.dataset.id)});
 /* ---------- loop ---------- */
 const v=new THREE.Vector3();
+/* close-up of the current part, turning slowly inside its card. Drawn with the main renderer, then copied into the card. */
+const pvScene=new THREE.Scene();pvScene.environment=scene.environment;pvScene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.7));
+{const d=new THREE.DirectionalLight(0xffffff,0.8);d.position.set(3,6,4);pvScene.add(d)}
+const pvCam=new THREE.PerspectiveCamera(30,2,0.004,10),pvFront={hu:PI_(1),ic:PI_(1),usb:PI_(1),obd:PI_(1),hvac:PI_(0.6)};let pvId=null,pvObj=null,pvT=0;
+function PI_(k){return Math.PI*k}
+function drawPreview(now){
+  const c=hot&&tip.querySelector('canvas.pv');if(!c)return;const P=byId[hot].part;
+  if(pvId!==hot||!c.dataset.on){if(pvObj)pvScene.remove(pvObj);pvObj=P.raw();pvObj.scale.setScalar(P.scale);pvScene.add(pvObj);pvId=hot;pvT=now;c.dataset.on=1;c.width=c.clientWidth*2;c.height=c.clientHeight*2}
+  const el=renderer.domElement,pr=renderer.getPixelRatio(),w=Math.min(c.width,el.width),h=Math.min(c.height,el.height);if(!w||!h)return;
+  const a=(pvFront[hot]||0)+0.7+(reduce?0:(now-pvT)/2600);pvCam.aspect=w/h;pvCam.updateProjectionMatrix();
+  pvCam.position.set(Math.cos(a),0.55,Math.sin(a)).normalize().multiplyScalar(P.radius*3.5).add(P.center);pvCam.lookAt(P.center);
+  renderer.setViewport(0,0,w/pr,h/pr);renderer.setScissor(0,0,w/pr,h/pr);renderer.setScissorTest(true);renderer.render(pvScene,pvCam);
+  const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(el,0,el.height-h,w,h,0,0,c.width,c.height);
+  renderer.setScissorTest(false);renderer.setViewport(0,0,el.width/pr,el.height/pr);
+}
 function placeTip(){
   if(!anchor||!tip.classList.contains('on'))return;
   let x,y;const W=view.clientWidth,H=view.clientHeight;
   if(anchor.x!=null){x=anchor.x;y=anchor.y}else{v.set(...byId[anchor.id].p[anchor.k]).project(camera);x=(v.x+1)/2*W;y=(1-v.y)/2*H}
   const tw=tip.offsetWidth,th=tip.offsetHeight;
   let lx=x+18,ly=y+18;
-  if(anchor.x==null){lx=x+44;ly=y-th/2;if(lx+tw>W-12)lx=x-tw-44}  // pinned to a 3D point: sit beside it, not on top of it
+  if(anchor.x==null){const gap=Math.max(44,byId[anchor.id].part.radius*1.1/camera.position.distanceTo(v.set(...byId[anchor.id].p[anchor.k]))*H/0.61+14);lx=x+gap;ly=y-th/2;if(lx+tw>W-12)lx=x-tw-gap}  // pinned to a 3D point: sit beside it, not on top of it
   else{if(lx+tw>W-12)lx=x-tw-18;if(ly+th>H-12)ly=y-th-18}
   if(lx<12)lx=12;if(ly<12)ly=12;if(ly+th>H-12)ly=Math.max(12,H-12-th);
   tip.style.left=lx+'px';tip.style.top=ly+'px';
 }
 function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
-  camera.position.setLength(Math.max(camera.position.length(),w<600?9.5:0));camera.updateProjectionMatrix()}
+  camera.position.setLength(Math.max(camera.position.length(),w<600?12.2:0));camera.updateProjectionMatrix()}
 const ro=new ResizeObserver(size);ro.observe(view);size();
 function tick(now){
   if(flight){const k=Math.min(1,(now-flight.t0)/700),e=k<.5?2*k*k:1-(-2*k+2)**2/2;controls.target.lerpVectors(flight.ft,flight.tt,e);camera.position.lerpVectors(flight.fc,flight.tc,e);if(k===1)flight=null}
   controls.update();
-  if(!reduce)ITEMS.forEach(i=>{if(i.t==='rf'&&i.id!==hot)i.meshes.forEach(m=>m.rotation.y=now/900)});
-  renderer.render(scene,camera);placeTip();
+  drawPreview(now);renderer.render(scene,camera);placeTip();
   raf=running?requestAnimationFrame(tick):0;
 }
 /* Only render while the viewer is on screen and the tab is visible, to save battery and GPU. */
@@ -465,7 +477,7 @@ document.addEventListener('visibilitychange',setRunning);
 apply();$('#status').remove();raf=requestAnimationFrame(tick);
 /* arriving from a component diagram: ee-explorer.html#focus=<part id> pins that part */
 const fm=location.hash.match(/focus=([\w-]+)/);
-if(fm&&byId[fm[1]]){const id=fm[1];setTimeout(()=>{pinned=id;show(id);tip.classList.add('pinned');flyTo(byId[id].p[0])},350)}
+if(fm&&byId[fm[1]]){const id=fm[1];setTimeout(()=>{pinned=id;show(id);tip.classList.add('pinned');flyTo(byId[id].p[0],byId[id].part.radius)},350)}
 }
 }
 window.LabsProgress&&LabsProgress.mountHud(document.getElementById('hud'),{href:'components.html#vehicle',label:'Open the component diagrams, missions and badges'});

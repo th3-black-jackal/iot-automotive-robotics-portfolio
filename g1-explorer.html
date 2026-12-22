@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Unitree G1 interface explorer">
 <meta property="og:description" content="Hover any sensor, port or radio on a 3D Unitree G1 to see what it does, what it connects to, and how it has been attacked.">
-<!-- Replace https://YOUR-SITE-URL with your published address (same as on index.html). -->
-<meta property="og:image" content="https://YOUR-SITE-URL/images/g1-explorer-preview.jpg">
+<!-- Replace https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio with your published address (same as on index.html). -->
+<meta property="og:image" content="https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/images/g1-explorer-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <title>Unitree G1 interface explorer · Notes from my labs</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1019'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='5' fill='none' stroke='%2354ddce'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='11' fill='%2354ddce' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
@@ -84,6 +84,9 @@ button,input{font:inherit;color:inherit}
   padding:14px 16px 12px;box-shadow:0 18px 44px rgba(0,0,0,.45);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:3}
 .tip.on{opacity:1;transform:none}
 .tip.pinned{pointer-events:auto}
+.tip .pv{display:block;width:calc(100% + 32px);height:140px;margin:-14px -16px 10px;border-radius:11px 11px 0 0;border-bottom:1px solid var(--line);background:radial-gradient(90% 90% at 50% 40%,#22303f,#0d151f)}
+.tip .x{z-index:1}
+@media(max-width:600px){.tip .pv{height:88px}}
 .tip h3{font-size:21px;margin-bottom:6px;padding-right:26px}
 .tip .loc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sand);margin-bottom:8px}
 .tip .loc .icon{width:14px;height:14px}
@@ -223,9 +226,11 @@ aside h3 .icon{width:16px;height:16px}
     <li><a href="https://securityaffairs.com/198085/hacking/hack-one-robot-reach-the-next-unitree-g1-security-flaws.html" rel="noopener">Security Affairs on CVE-2026-76639 / 76640</a> (August 2026).</li>
   </ol>
 </section>
-<footer class="foot"><p>Positions show where parts sit on a typical G1 EDU, simplified for illustration. The robot body is Unitree’s own G1 model from the <a href="https://github.com/unitreerobotics/unitree_ros" rel="noopener">unitree_ros</a> repository (BSD-3-Clause, © Unitree Robotics), simplified for the web; component markers are placed at the joint and sensor frames it defines, other parts approximately. Security notes summarise public research; check the current firmware before drawing conclusions about a specific unit.</p><a href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a></footer>
+<footer class="foot"><p>Positions show where parts sit on a typical G1 EDU, simplified for illustration. The robot body is Unitree’s own G1 model from the <a href="https://github.com/unitreerobotics/unitree_ros" rel="noopener">unitree_ros</a> repository (BSD-3-Clause, © Unitree Robotics), simplified for the web; joints and sensors sit at the positions and angles it defines, other parts approximately. The parts inside are generic models of how such components typically look, not Unitree’s designs. Security notes summarise public research; check the current firmware before drawing conclusions about a specific unit.</p><a href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="parts-kit.js"></script>
+<script src="g1-parts.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -244,37 +249,37 @@ const LEGS=[[0,0.6896,-0.0645],[0,0.6591,-0.1165],[0.0462,0.5412,-0.1165],[0,0.3
 const ARMS=[[0,1.0841,-0.1002],[0,1.0812,-0.1406],[0,0.978,-0.1468],[0.0158,0.8975,-0.1468],[0.1158,0.8875,-0.1487],[0.1538,0.8875,-0.1487],[0.1998,0.8875,-0.1487]].flatMap(p=>[p,[p[0],p[1],-p[2]]]);
 const WAIST=[[0,0.7923,0],[-0.004,0.8273,0],[-0.004,0.8463,0]];
 const ITEMS=[
- {id:'loco',n:'Locomotion computer',t:'ecu',bus:['eth','motor'],p:[[0.005,0.95,0.03]],loc:'Inside the torso',
+ {id:'loco',n:'Locomotion computer',t:'ecu',bus:['eth','motor'],p:[[0.036,0.955,0]],loc:'Inside the torso',
   d:'Unitree’s main controller. It keeps the robot balanced, plans each step and streams commands to every joint motor hundreds of times a second. Standard firmware doesn’t give users a login here.',
   s:['192.168.123.161 on the internal network','Publishes robot state and takes motion commands over DDS','The 2026 Bluetooth chain reached root on this computer']},
- {id:'dev',n:'Development computer (EDU)',t:'ecu',bus:['eth','usb'],hub:'switch',p:[[-0.025,0.975,-0.035]],loc:'Back of the torso, EDU models',
+ {id:'dev',n:'Development computer (EDU)',t:'ecu',bus:['eth','usb'],hub:'switch',p:[[-0.006,1.004,-0.046]],loc:'Back of the torso, EDU models',
   d:'An optional NVIDIA Jetson Orin NX where your own code runs: ROS 2 nodes, perception, AI models. It reaches the locomotion computer through the same internal network as everything else.',
   s:['192.168.123.164 by default','unitree_sdk2, unitree_ros2, LeRobot','Drives the USB-C ports on the neck panel']},
- {id:'switch',n:'Internal Ethernet switch',t:'ecu',bus:['eth'],hub:'loco',p:[[-0.03,1.035,0.045]],loc:'Upper torso',
+ {id:'switch',n:'Internal Ethernet switch',t:'ecu',bus:['eth'],hub:'loco',p:[[-0.012,1.004,0.05]],loc:'Upper torso',
   d:'A gigabit switch that joins both computers, the LiDAR and the two neck Ethernet ports into one flat network. There’s no DHCP, so devices use fixed addresses.',
   s:['One subnet: 192.168.123.0/24','No separation between control and user devices','DDS traffic on it is unencrypted (Alias Robotics)']},
  {id:'lidar',n:'Livox MID-360 LiDAR',t:'sensor',bus:['eth'],hub:'switch',p:[[-0.0037,1.2525,0]],loc:'Top of the head',
   d:'A 360° 3D laser scanner for mapping, localisation and obstacle avoidance. It’s a network device in its own right, with its own address on the internal switch.',
-  s:['3D point cloud, 360° around the robot','Published to an internal DDS topic','Reachable by anything on the internal network']},
+  s:['3D point cloud, 360° around the robot','Hangs upside down in the head, dome facing down','Published to an internal DDS topic','Reachable by anything on the internal network']},
  {id:'cam',n:'Intel RealSense D435i camera',t:'sensor',bus:['usb'],hub:'loco',p:[[0.0537,1.2661,-0.0175]],loc:'Behind the face visor',
   d:'A stereo depth camera with an RGB sensor and its own IMU. It gives the robot depth for walking and grasping, and supplies the video the app can stream.',
   s:['Depth 1280×720, colour 1920×1080 at 30 fps (Alias Robotics)','Video published as a DDS topic','Also feeds remote video through the cloud relay']},
  {id:'mic',n:'Microphone array',t:'sensor',bus:['hw'],hub:'loco',p:[[0.062,1.205,0.035],[0.062,1.205,-0.035]],loc:'Lower face',
   d:'Four microphones with noise and echo cancellation, used for voice interaction with the robot.',
   s:['4-mic array (Unitree spec)','Audio published continuously on an internal DDS topic (Alias Robotics)','A privacy surface, not just a feature']},
- {id:'spk',n:'5 W speaker',t:'sensor',bus:['hw'],hub:'loco',p:[[0.072,1.02,0.055]],loc:'Upper chest',
+ {id:'spk',n:'5 W speaker',t:'sensor',bus:['hw'],hub:'loco',p:[[0.062,1.045,0.045]],loc:'Upper chest',
   d:'Plays voice responses and sounds. It’s one of the outputs an attacker with control of the robot could also use.',
   s:['5 W (Unitree spec)','Driven by the robot’s voice services']},
  {id:'imu',n:'IMU (motion sensor)',t:'sensor',bus:['hw'],hub:'loco',p:[[-0.0436,0.9842,0.0022],[0.0452,0.7089,0]],loc:'Torso and pelvis (two units)',
   d:'Measures orientation and acceleration so the controller knows which way is down. Balance depends on it.',
   s:['One IMU in the torso, one in the pelvis (Unitree URDF)','9-axis IMU (Alias Robotics)','Orientation is also included in telemetry reports']},
- {id:'batt',n:'Smart battery',t:'pwr',bus:['pwr'],p:[[-0.05,0.9,0]],loc:'Quick-release, back of the torso',
+ {id:'batt',n:'Smart battery',t:'pwr',bus:['pwr'],p:[[-0.034,0.895,0]],loc:'Quick-release, back of the torso',
   d:'A swappable lithium pack that powers everything, including the accessory outputs on the neck panel.',
   s:['9000 mAh, 13-cell lithium','About 2 h of runtime','54 V 5 A charger']},
- {id:'wifi',n:'Wi-Fi 6',t:'rf',bus:['wl'],hub:'loco',p:[[-0.062,1.105,-0.055]],loc:'Upper back',
+ {id:'wifi',n:'Wi-Fi 6',t:'rf',bus:['wl'],hub:'loco',p:[[-0.046,1.098,-0.074]],loc:'Upper back',
   d:'Joins the robot to your network for the app, remote video and cloud services. It’s configured over Bluetooth, which is where the published exploits come in.',
   s:['Wi-Fi 6 (Unitree spec)','Carries app control, video and cloud traffic','Credentials arrive over the Bluetooth setup service']},
- {id:'bt',n:'Bluetooth LE',t:'rf',bus:['wl'],hub:'loco',p:[[-0.062,1.105,0.055]],loc:'Upper back',
+ {id:'bt',n:'Bluetooth LE',t:'rf',bus:['wl'],hub:'loco',p:[[-0.046,1.098,0.074]],loc:'Upper back',
   d:'Pairs the robot with the Unitree app and passes it Wi-Fi details. Researchers have twice shown this setup service can be abused for root access by anyone in Bluetooth range.',
   s:['UniPwn (Sept 2025): hardcoded keys, command injection via Wi-Fi fields','CVE-2026-76639/76640 (Aug 2026): writes without pairing, chained with the cloud API','Wormable in principle: a hacked robot can reach others nearby']},
  {id:'cloud',n:'Cloud and telemetry link',t:'rf',bus:['wl'],hub:'wifi',p:[[-0.45,1.45,0]],loc:'Outbound, over Wi-Fi',
@@ -332,10 +337,10 @@ renderList();
 
 const tip=$('#tip');
 function fillTip(i){
-  tip.innerHTML=`<button class="x" type="button" aria-label="Close card">${ICON_X}</button><h3>${i.n}</h3><div class="chips">${i.bus.map(chip).join('')}</div><div class="loc">${ICON_PIN}${i.loc}${i.p.length>1?' · '+i.p.length+' units':''}</div><p>${i.d}</p><ul>${i.s.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  tip.innerHTML=`<button class="x" type="button" aria-label="Close card">${ICON_X}</button><canvas class="pv" aria-hidden="true"></canvas><h3>${i.n}</h3><div class="chips">${i.bus.map(chip).join('')}</div><div class="loc">${ICON_PIN}${i.loc}${i.p.length>1?' · '+i.p.length+' units':''}</div><p>${i.d}</p><ul>${i.s.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 }
 
-if(!window.THREE||!THREE.OrbitControls){$('#status').textContent='The 3D library could not load. Check your connection and reload.';$('#status').classList.add('err');}
+if(!window.THREE||!THREE.OrbitControls||!window.G1Parts){$('#status').textContent='The 3D library could not load. Check your connection and reload.';$('#status').classList.add('err');}
 else{
 /* ---------- scene ---------- */
 const view=$('#viewer');
@@ -343,14 +348,15 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 view.prepend(renderer.domElement);
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(34,1,0.1,100);
+const camera=new THREE.PerspectiveCamera(34,1,0.008,30);
 camera.position.set(1.95,1.1,1.6);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.target.set(0.03,0.7,0);controls.enableDamping=true;controls.minDistance=0.7;controls.maxDistance=5;controls.maxPolarAngle=Math.PI*0.56;
+controls.target.set(0.03,0.7,0);controls.enableDamping=true;controls.minDistance=0.12;controls.maxDistance=5;controls.maxPolarAngle=Math.PI*0.56;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 controls.autoRotate=!reduce;controls.autoRotateSpeed=0.6;
 controls.addEventListener('start',()=>{controls.autoRotate=false;flight=null});
-scene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.9));
+scene.environment=PartKit.environment(renderer);
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.7));
 const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(4,8,5);scene.add(sun);
 const grid=new THREE.GridHelper(4,20,0x54ddce,0x5b7186);grid.material.transparent=true;grid.material.opacity=0.16;scene.add(grid);
 
@@ -414,21 +420,20 @@ if(THREE.GLTFLoader){
   },undefined,()=>{buildProcedural();bodyReady()});
 }else{buildProcedural();bodyReady()}
 
-/* components */
-const geos={ecu:new THREE.BoxGeometry(0.07,0.024,0.055),sensor:new THREE.SphereGeometry(0.017,18,12),rf:new THREE.OctahedronGeometry(0.024),
-  port:new THREE.BoxGeometry(0.014,0.014,0.022),pwr:new THREE.BoxGeometry(0.045,0.1,0.11),motor:new THREE.CylinderGeometry(0.0155,0.0155,0.02,20).rotateX(Math.PI/2)};
-const hitGeo=new THREE.SphereGeometry(0.03,10,8);
+/* components: a detailed model per part (g1-parts.js), with a soft glow in its link colour */
+const panel=G1Parts.panel();scene.add(panel.group);
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.35,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 const hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
 const hits=[];
 ITEMS.forEach(i=>{
-  const c=new THREE.Color(BUS[i.bus[0]].c);
-  i.mat=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0.35,transparent:true,opacity:1,roughness:0.4});
-  i.meshes=i.p.map((p,k)=>{const m=new THREE.Mesh(geos[i.t],i.mat);m.position.set(...p);scene.add(m);
+  i.part=G1Parts.make(i.id,BUS[i.bus[0]].c);
+  i.glow=new THREE.SpriteMaterial({map:glowTex,color:BUS[i.bus[0]].c,transparent:true,opacity:0.3,depthWrite:false,blending:THREE.AdditiveBlending});
+  const hitGeo=new THREE.SphereGeometry(i.t==='port'?0.0105:i.id==='mic'?0.014:Math.min(0.055,Math.max(0.02,i.part.size*0.7)),10,8);
+  i.meshes=i.p.map((p,k)=>{const m=i.part.instance(p,k);scene.add(m);
+    const s=new THREE.Sprite(i.glow);s.scale.setScalar(i.t==='port'?0.05:Math.max(0.08,Math.min(0.2,i.part.size*2.4)));s.renderOrder=5;m.add(s);
     const h=new THREE.Mesh(hitGeo,hitMat);h.position.set(...p);h.userData={id:i.id,k};scene.add(h);hits.push(h);return m});
   i.wires=[];
 });
-// the remote controller is a separate handheld: draw it as a small pad
-byId.remote.meshes.forEach(m=>{m.geometry=new THREE.BoxGeometry(0.03,0.02,0.09)});
 
 /* wiring: wired links follow the limb and spine; wireless links are dashed */
 const wires=[];
@@ -452,7 +457,7 @@ ITEMS.filter(i=>i.hub).forEach(i=>{
       const g=new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(A,mid,B).getPoints(40));
       m=new THREE.Line(g,new THREE.LineDashedMaterial({color:BUS.wl.c,dashSize:0.025,gapSize:0.018,transparent:true,opacity:0.85}));m.computeLineDistances();
     }else{
-      m=new THREE.Mesh(new THREE.TubeGeometry(route(p,h),64,0.0026,5,false),new THREE.MeshBasicMaterial({color:BUS[b].c,transparent:true,opacity:0.8}));
+      m=new THREE.Mesh(new THREE.TubeGeometry(route(p,h),64,0.0019,6,false),new THREE.MeshBasicMaterial({color:BUS[b].c,transparent:true,opacity:0.8}));
     }
     scene.add(m);const w={from:i.id,to:i.hub,bus:wireless?'wl':b,m};wires.push(w);i.wires.push(w);byId[i.hub].wires.push(w);
   });
@@ -469,9 +474,11 @@ function apply(){
   const rel=new Set();
   if(hot){rel.add(hot);byId[hot].wires.forEach(w=>{rel.add(w.from);rel.add(w.to)})}
   ITEMS.forEach(i=>{
-    const vis=visible(i);i.meshes.forEach(m=>{m.visible=vis;m.scale.setScalar(i.id===hot?1.7:1)});
-    i.mat.opacity=!hot||rel.has(i.id)?1:0.18;i.mat.emissiveIntensity=i.id===hot?0.9:0.35;
+    const vis=visible(i);i.meshes.forEach(m=>{m.visible=vis;m.scale.setScalar(i.id===hot&&i.t!=='port'?1.12:1)});
+    PartKit.fade(i.part.mats,!hot||rel.has(i.id)?1:0.1);i.glow.opacity=!hot?0.3:i.id===hot?0.1:rel.has(i.id)?0.22:0.02;
   });
+  // the shell steps back while one part is being inspected
+  PartKit.fade(panel.mats,!hot||byId[hot].t==='port'?1:0.12);xLight.uniforms.alpha.value=hot?0.09:0.55;xDark.uniforms.alpha.value=hot?0.1:0.42;seamLight.opacity=hot?0.05:0.16;seamDark.opacity=hot?0.04:0.12;shellMat.opacity=hot?0.05:0.16;edgeMat.opacity=hot?0.15:0.5;
   wires.forEach(w=>{w.m.visible=on[w.bus]&&visible(byId[w.from]);const mine=hot&&(w.from===hot||w.to===hot);w.m.material.opacity=!hot?0.75:mine?1:0.07;w.m.scale.setScalar(1)});
   document.querySelectorAll('#list button,#entry button').forEach(b=>b.classList.toggle('act',b.dataset.id===hot));
 }
@@ -486,22 +493,26 @@ $('#nets').addEventListener('click',e=>{const b=e.target.closest('.net');if(!b)r
 $('#q').addEventListener('input',renderList);
 $('#list').addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b&&!pinned)show(b.dataset.id)});
 $('#list').addEventListener('mouseleave',()=>{if(!pinned)show(null)});
-$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pinned=b.dataset.id;show(pinned);tip.classList.add('pinned');flyTo(byId[pinned].p[0]);
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pinned=b.dataset.id;show(pinned);tip.classList.add('pinned');flyTo(pinned);
   if(matchMedia('(max-width:900px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
 addEventListener('keydown',e=>{if(e.key==='Escape'){pinned=null;show(null)}});
 function pinFrom(id,scroll){byId[id].bus.forEach(k=>{if(!on[k]){on[k]=true;const n=document.querySelector(`.net[data-b="${k}"]`);n&&n.setAttribute('aria-pressed','true')}});renderList();
-  pinned=id;show(id);tip.classList.add('pinned');flyTo(byId[id].p[0]);
+  pinned=id;show(id);tip.classList.add('pinned');flyTo(id);
   if(scroll||matchMedia('(max-width:900px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
 document.querySelectorAll('.jump').forEach(b=>b.addEventListener('click',()=>pinFrom(b.dataset.id,true)));
 $('#entry').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
   byId[id].bus.forEach(k=>{if(!on[k]){on[k]=true;const n=document.querySelector(`.net[data-b="${k}"]`);n&&n.setAttribute('aria-pressed','true')}});renderList();
-  pinned=id;show(id);tip.classList.add('pinned');flyTo(byId[id].p[0]);
+  pinned=id;show(id);tip.classList.add('pinned');flyTo(id);
   if(matchMedia('(max-width:900px)').matches)view.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
 
-function flyTo(p){
-  controls.autoRotate=false;
-  const t=new THREE.Vector3(...p),dir=camera.position.clone().sub(controls.target).normalize();
-  flight={t0:performance.now(),ft:controls.target.clone(),fc:camera.position.clone(),tt:t,tc:t.clone().add(dir.multiplyScalar(1.75))};
+const VIEW={lidar:[0.8,0.05,0.75],cam:[1,-0.35,0.55],batt:[-1,0.3,-0.6],dev:[-1,0.35,-0.5],wifi:[-1,0.3,-0.4],bt:[-1,0.3,0.4],imu:[-0.8,0.8,0.4],cloud:[1,0.2,0.7],remote:[-0.75,0.85,-0.3],waist:[0.8,0.25,0.8],hands:[0.7,0.45,0.9],armm:[0.75,0.25,-0.9],legm:[0.8,0.2,-0.85]};
+function flyTo(id){
+  controls.autoRotate=false;const i=byId[id];
+  const span=i.t==='port'?0.075:id==='legm'?0.36:id==='armm'?0.16:id==='waist'?0.1:i.part.size,dist=Math.max(0.24,span*4.4);
+  const t=new THREE.Vector3(...i.p[0]),dir=new THREE.Vector3(...(VIEW[id]||(i.t==='port'?[-1,0.22,0.42]:[1,0.3,0.55]))).normalize();
+  if(i.t==='port')t.set(-0.07,1.086,0);else if(id==='legm')t.set(0,0.38,-0.115);else if(id==='armm')t.set(0.08,0.98,-0.14);else if(id==='waist')t.set(0,0.82,0);
+  if(view.clientWidth>700)t.add(new THREE.Vector3(-dir.z,0,dir.x).normalize().multiplyScalar(dist*(i.t==='port'?0.14:0.17)));  // leave room for the card
+  flight={t0:performance.now(),ft:controls.target.clone(),fc:camera.position.clone(),tt:t,tc:t.clone().add(dir.multiplyScalar(dist))};
   if(reduce){controls.target.copy(flight.tt);camera.position.copy(flight.tc);flight=null}
 }
 
@@ -517,15 +528,31 @@ cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 cv.addEventListener('click',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const h=pick(e);
   if(h){pinned=h.id;show(h.id,h.k);tip.classList.add('pinned')}else{pinned=null;show(null)}});
 
+/* ---------- close-up of the current part, turning slowly inside its card (motors are shown pulled apart) ---------- */
+const pvScene=new THREE.Scene();pvScene.environment=scene.environment;pvScene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.7));
+{const d=new THREE.DirectionalLight(0xffffff,0.8);d.position.set(3,6,4);pvScene.add(d)}
+const pvCam=new THREE.PerspectiveCamera(30,2,0.002,5),pvBack=['dev','batt','wifi','bt','rj45','usbc','pwrout','gpio','remote'],pvMotor=['legm','armm','waist'];let pvId=null,pvObj=null,pvT=0;
+function drawPreview(now){
+  const c=hot&&tip.querySelector('canvas.pv');if(!c)return;const P=byId[hot].part;
+  if(pvId!==hot||!c.dataset.on){if(pvObj)pvScene.remove(pvObj);pvObj=P.raw();pvScene.add(pvObj);pvId=hot;pvT=now;c.dataset.on=1;c.width=c.clientWidth*2;c.height=c.clientHeight*2}
+  const el=renderer.domElement,pr=renderer.getPixelRatio(),w=Math.min(c.width,el.width),h=Math.min(c.height,el.height);if(!w||!h)return;
+  const a=(pvBack.includes(hot)?2.4:pvMotor.includes(hot)?1.05:0.7)+(reduce?0:Math.sin((now-pvT)/2400)*0.6);pvCam.aspect=w/h;pvCam.updateProjectionMatrix();
+  pvCam.position.set(Math.cos(a),hot==='remote'?1.1:hot==='lidar'||hot==='cam'?-0.12:0.42,Math.sin(a)).normalize().multiplyScalar(P.radius*(pvMotor.includes(hot)?2.7:3.5)).add(P.center);pvCam.lookAt(P.center);
+  renderer.setViewport(0,0,w/pr,h/pr);renderer.setScissor(0,0,w/pr,h/pr);renderer.setScissorTest(true);renderer.render(pvScene,pvCam);
+  const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(el,0,el.height-h,w,h,0,0,c.width,c.height);
+  renderer.setScissorTest(false);renderer.setViewport(0,0,el.width/pr,el.height/pr);
+}
+
 /* ---------- loop ---------- */
 const v=new THREE.Vector3();
+const at=a=>byId[a.id].t==='port'?[-0.0665,1.0865,0]:byId[a.id].p[a.k];  // neck ports: keep the card clear of the whole panel
 function placeTip(){
   if(!anchor||!tip.classList.contains('on'))return;
   let x,y;const W=view.clientWidth,H=view.clientHeight;
-  if(anchor.x!=null){x=anchor.x;y=anchor.y}else{v.set(...byId[anchor.id].p[anchor.k]).project(camera);x=(v.x+1)/2*W;y=(1-v.y)/2*H}
+  if(anchor.x!=null){x=anchor.x;y=anchor.y}else{v.set(...at(anchor)).project(camera);x=(v.x+1)/2*W;y=(1-v.y)/2*H}
   const tw=tip.offsetWidth,th=tip.offsetHeight;
   let lx=x+18,ly=y+18;
-  if(anchor.x==null){lx=x+44;ly=y-th/2;if(lx+tw>W-12)lx=x-tw-44}  // pinned to a 3D point: sit beside it, not on top of it
+  if(anchor.x==null){const i=byId[anchor.id],sp=i.t==='port'?0.062:Math.min(0.1,i.part.size),gap=Math.min(W*0.28,Math.max(44,sp*1.1/camera.position.distanceTo(v.set(...at(anchor)))*H/0.61+14));lx=x+gap;ly=y-th/2;if(lx+tw>W-12)lx=x-tw-gap}  // pinned to a 3D point: sit beside it, not on top of it
   else{if(lx+tw>W-12)lx=x-tw-18;if(ly+th>H-12)ly=y-th-18}
   if(lx<12)lx=12;if(ly<12)ly=12;if(ly+th>H-12)ly=Math.max(12,H-12-th);
   tip.style.left=lx+'px';tip.style.top=ly+'px';
@@ -536,10 +563,9 @@ const ro=new ResizeObserver(size);ro.observe(view);size();
 function tick(now){
   if(flight){const k=Math.min(1,(now-flight.t0)/700),e=k<.5?2*k*k:1-(-2*k+2)**2/2;controls.target.lerpVectors(flight.ft,flight.tt,e);camera.position.lerpVectors(flight.fc,flight.tc,e);if(k===1)flight=null}
   controls.update();
-  if(!reduce)ITEMS.forEach(i=>{if(i.t==='rf'&&i.id!=='remote'&&i.id!==hot)i.meshes.forEach(m=>m.rotation.y=now/900)});
   rings.forEach(m=>{const vis=on.wl&&(!hot||hot===m.userData.id);m.visible=vis;if(!vis)return;
-    const t=reduce?0.4:((now/1600+m.userData.off)%1);m.scale.setScalar(1+t*5);m.material.opacity=0.55*(1-t)});
-  renderer.render(scene,camera);placeTip();
+    const t=reduce?0.4:((now/1600+m.userData.off)%1);m.scale.setScalar(1+t*(hot?0.7:5));m.material.opacity=0.55*(1-t)});
+  drawPreview(now);renderer.render(scene,camera);placeTip();
   raf=running?requestAnimationFrame(tick):0;
 }
 /* Only render while the viewer is on screen and the tab is visible, to save battery and GPU. */
@@ -548,6 +574,7 @@ function setRunning(){const r=inView&&!document.hidden;if(r===running)return;run
 new IntersectionObserver(([e])=>{inView=e.isIntersecting;setRunning()}).observe(view);
 document.addEventListener('visibilitychange',setRunning);
 apply();raf=requestAnimationFrame(tick);
+window.__g1={camera,controls,renderer,ids:ITEMS.map(i=>i.id),pin:id=>pinFrom(id)}; // handy for testing
 }
 }
 </script>
