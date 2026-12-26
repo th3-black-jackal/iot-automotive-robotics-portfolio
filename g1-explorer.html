@@ -6,16 +6,21 @@
 <meta name="theme-color" content="#0a1019">
 <meta name="description" content="An interactive 3D map of the Unitree G1 humanoid: its computers, sensors, motors and every wired and wireless way in, with what published security research found.">
 <meta property="og:type" content="website">
+<!-- config:start (written by sync-pages.js from config.js, do not edit here) -->
+<title>Unitree G1 interface explorer · Notes from my labs</title>
+<meta property="og:site_name" content="Notes from my labs">
 <meta property="og:title" content="Unitree G1 interface explorer">
 <meta property="og:description" content="Hover any sensor, port or radio on a 3D Unitree G1 to see what it does, what it connects to, and how it has been attacked.">
-<!-- Replace https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio with your published address (same as on index.html). -->
-<meta property="og:image" content="https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/images/g1-explorer-preview.jpg">
+<meta property="og:url" content="https://th3-black-jackal.github.io/g1-explorer.html">
+<meta property="og:image" content="https://th3-black-jackal.github.io/images/g1-explorer-preview.jpg">
+<meta name="twitter:title" content="Unitree G1 interface explorer">
+<meta name="twitter:description" content="Hover any sensor, port or radio on a 3D Unitree G1 to see what it does, what it connects to, and how it has been attacked.">
+<meta name="twitter:image" content="https://th3-black-jackal.github.io/images/g1-explorer-preview.jpg">
+<!-- config:end -->
 <meta name="twitter:card" content="summary_large_image">
-<title>Unitree G1 interface explorer · Notes from my labs</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1019'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='5' fill='none' stroke='%2354ddce'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='11' fill='%2354ddce' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="site.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0a1019;--bg2:#0d151f;--panel:#121d29;--ink:#e9f0f5;--ink2:#b4c2cd;--mute:#9aaab8;--line:#243442;--line2:#314656;--cyan:#54ddce;--sand:#f0cf9c;--sans:Manrope,system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--serif:'Instrument Serif',Georgia,serif;--can:#3b73c4;--lin:#e0a019;--fr:#2f9e57;--eth:#14a0a0;--conn:#8b55d6;--hw:#8a94a3}
 *{box-sizing:border-box;min-width:0}
@@ -54,8 +59,8 @@ button,input{font:inherit;color:inherit}
 .hint b{color:var(--ink);font-weight:600}
 </style>
 <nav class="bar" aria-label="Site">
-  <a class="back" href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Back to portfolio</a>
-  <a class="brand" href="index.html" aria-label="Notes from my labs, home"><span class="mark" aria-hidden="true">AI</span><span>notes from my labs</span></a>
+  <a class="back" data-page="home#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Back to portfolio</a>
+  <a class="brand" data-page="home" data-home-label><span class="mark" aria-hidden="true">AI</span><span data-site-name></span></a>
 </nav>
 <header class="top">
   <div>
@@ -218,23 +223,18 @@ aside h3 .icon{width:16px;height:16px}
 <section class="sources" aria-labelledby="src-title">
   <h2 id="src-title">Sources</h2>
   <ol>
-    <li><a href="https://www.unitree.com/g1/" rel="noopener">Unitree G1 product page</a>: sensors, Wi-Fi 6 and Bluetooth 5.2, battery, optional Jetson Orin.</li>
-    <li><a href="https://westonrobot.github.io/docs-legacy/robot_user_guide/unitree/g1.html" rel="noopener">Weston Robot G1 user guide</a>: LiDAR and camera models, electrical interface table.</li>
-    <li><a href="https://zeulewan.github.io/robot-docs/infrastructure/unitree-g1/hardware/" rel="noopener">Community G1 hardware notes</a>: neck panel ports and the internal switch.</li>
-    <li><a href="https://arxiv.org/abs/2509.14139" rel="noopener">Alias Robotics, security assessment of the Unitree G1 (arXiv 2509.14139)</a>: telemetry, unencrypted DDS, BLE keys.</li>
-    <li><a href="https://spectrum.ieee.org/unitree-robot-exploit" rel="noopener">IEEE Spectrum on UniPwn</a> (September 2025).</li>
-    <li><a href="https://securityaffairs.com/198085/hacking/hack-one-robot-reach-the-next-unitree-g1-security-flaws.html" rel="noopener">Security Affairs on CVE-2026-76639 / 76640</a> (August 2026).</li>
+    <li><a data-link="g1Product" rel="noopener">Unitree G1 product page</a>: sensors, Wi-Fi 6 and Bluetooth 5.2, battery, optional Jetson Orin.</li>
+    <li><a data-link="g1Guide" rel="noopener">Weston Robot G1 user guide</a>: LiDAR and camera models, electrical interface table.</li>
+    <li><a data-link="g1Hardware" rel="noopener">Community G1 hardware notes</a>: neck panel ports and the internal switch.</li>
+    <li><a data-link="g1Paper" rel="noopener">Alias Robotics, security assessment of the Unitree G1 (arXiv 2509.14139)</a>: telemetry, unencrypted DDS, BLE keys.</li>
+    <li><a data-link="g1UniPwn" rel="noopener">IEEE Spectrum on UniPwn</a> (September 2025).</li>
+    <li><a data-link="g1Cve" rel="noopener">Security Affairs on CVE-2026-76639 / 76640</a> (August 2026).</li>
   </ol>
 </section>
-<footer class="foot"><p>Positions show where parts sit on a typical G1 EDU, simplified for illustration. The robot body is Unitree’s own G1 model from the <a href="https://github.com/unitreerobotics/unitree_ros" rel="noopener">unitree_ros</a> repository (BSD-3-Clause, © Unitree Robotics), simplified for the web; joints and sensors sit at the positions and angles it defines, other parts approximately. The parts inside are generic models of how such components typically look, not Unitree’s designs. Security notes summarise public research; check the current firmware before drawing conclusions about a specific unit.</p><a href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a></footer>
+<footer class="foot"><p>Positions show where parts sit on a typical G1 EDU, simplified for illustration. The robot body is Unitree’s own G1 model from the <a data-link="g1Model" rel="noopener">unitree_ros</a> repository (BSD-3-Clause, © Unitree Robotics), simplified for the web; joints and sensors sit at the positions and angles it defines, other parts approximately. The parts inside are generic models of how such components typically look, not Unitree’s designs. Security notes summarise public research; check the current firmware before drawing conclusions about a specific unit.</p><a data-page="home#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>More of my work</a></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="parts-kit.js"></script>
-<script src="g1-parts.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-{
+Site.load(['three', 'parts-kit.js', 'g1-parts.js', 'orbitControls', 'gltfLoader'], () => {
 /* ---------- data ---------- */
 const BUS={
   eth:{n:'Ethernet / DDS',c:'#14a0a0'},
@@ -408,7 +408,7 @@ const xLight=xray(0xbfd3e6,0x2a3a4b,0.55), xDark=xray(0x54ddce,0x0c1a24,0.42);
 const seamLight=new THREE.LineBasicMaterial({color:0x9fb6cc,transparent:true,opacity:0.16,blending:THREE.AdditiveBlending,depthWrite:false});
 const seamDark=new THREE.LineBasicMaterial({color:0x54ddce,transparent:true,opacity:0.12,blending:THREE.AdditiveBlending,depthWrite:false});
 if(THREE.GLTFLoader){
-  new THREE.GLTFLoader().load('models/g1.glb',gltf=>{
+  new THREE.GLTFLoader().load(SITE_CONFIG.models.g1,gltf=>{
     gltf.scene.traverse(o=>{
       if(!o.isMesh)return;
       let dark=false;for(let n=o;n;n=n.parent)if(/__dark/.test(n.name||''))dark=true;
@@ -576,7 +576,7 @@ document.addEventListener('visibilitychange',setRunning);
 apply();raf=requestAnimationFrame(tick);
 window.__g1={camera,controls,renderer,ids:ITEMS.map(i=>i.id),pin:id=>pinFrom(id)}; // handy for testing
 }
-}
+});  // end of Site.load
 </script>
 </body>
 </html>

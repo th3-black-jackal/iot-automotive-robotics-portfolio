@@ -8,6 +8,7 @@
   /* ---------- Video gallery ---------- */
   const grid = document.getElementById('videoGrid');
   const empty = document.getElementById('videoEmpty');
+  const players = window.SITE_CONFIG.videoPlayers;
   const entries = Array.isArray(window.portfolioVideos) ? window.portfolioVideos : [];
   const safeText = (value, fallback = '') => (typeof value === 'string' && value.trim() ? value.trim() : fallback);
 
@@ -17,16 +18,16 @@
       const host = url.hostname.toLowerCase().replace(/^www\./, '');
       if (host === 'youtu.be') {
         const id = url.pathname.split('/').filter(Boolean)[0];
-        if (id) return { type: 'embed', src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` };
+        if (id) return { type: 'embed', src: players.youtube + encodeURIComponent(id) };
       }
       if (host === 'youtube.com' || host === 'm.youtube.com') {
         const parts = url.pathname.split('/').filter(Boolean);
         const id = url.searchParams.get('v') || (['embed', 'shorts', 'live'].includes(parts[0]) ? parts[1] : null);
-        if (id) return { type: 'embed', src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` };
+        if (id) return { type: 'embed', src: players.youtube + encodeURIComponent(id) };
       }
       if (host === 'vimeo.com' || host === 'player.vimeo.com') {
         const id = url.pathname.split('/').filter(Boolean).find(part => /^\d+$/.test(part));
-        if (id) return { type: 'embed', src: `https://player.vimeo.com/video/${id}` };
+        if (id) return { type: 'embed', src: players.vimeo + id };
       }
       if (host === location.hostname && /\.mp4(?:$|[?#])/i.test(url.pathname + url.search)) return { type: 'file', src: url.href };
     } catch (_) {

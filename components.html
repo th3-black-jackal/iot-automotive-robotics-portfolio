@@ -6,16 +6,21 @@
 <meta name="theme-color" content="#0a1019">
 <meta name="description" content="Interactive UML component diagrams of a vehicle CAN lab: the gateway, the CAN signal replay adapter and how they fit together, with missions to trace a frame end to end.">
 <meta property="og:type" content="website">
+<!-- config:start (written by sync-pages.js from config.js, do not edit here) -->
+<title>Vehicle component diagrams · Notes from my labs</title>
+<meta property="og:site_name" content="Notes from my labs">
 <meta property="og:title" content="Vehicle component diagrams">
 <meta property="og:description" content="Hover any component to see what it does and what flows in and out. Trace a CAN frame through the gateway to earn badges.">
-<!-- Replace https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio with your published address (same as on index.html). -->
-<meta property="og:image" content="https://th3-black-jackal.github.io/iot-automotive-robotics-portfolio/images/components-preview.jpg">
+<meta property="og:url" content="https://th3-black-jackal.github.io/components.html">
+<meta property="og:image" content="https://th3-black-jackal.github.io/images/components-preview.jpg">
+<meta name="twitter:title" content="Vehicle component diagrams">
+<meta name="twitter:description" content="Hover any component to see what it does and what flows in and out. Trace a CAN frame through the gateway to earn badges.">
+<meta name="twitter:image" content="https://th3-black-jackal.github.io/images/components-preview.jpg">
+<!-- config:end -->
 <meta name="twitter:card" content="summary_large_image">
-<title>Vehicle component diagrams · Notes from my labs</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1019'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='5' fill='none' stroke='%2354ddce'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='11' fill='%2354ddce' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="site.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0a1019;--bg2:#0d151f;--panel:#121d29;--ink:#e9f0f5;--ink2:#b4c2cd;--mute:#9aaab8;--dim:#8496a4;--line:#243442;--line2:#314656;--cyan:#54ddce;--sand:#f0cf9c;--lime:#cbef8a;--red:#ff9b8f;--sans:Manrope,system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--serif:'Instrument Serif',Georgia,serif}
 *{box-sizing:border-box;min-width:0}
@@ -248,10 +253,10 @@ aside h2 .icon{color:var(--sand)}
 <a class="skip" href="#svg">Skip to the diagram</a>
 <nav class="bar" aria-label="Site">
   <div class="bar-l">
-    <a class="back" href="index.html#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg><span>Back <span class="lbl-long">to portfolio</span></span></a>
-    <a class="back" href="ee-explorer.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /> <path d="M16.472 7.528A5 10 0 1 0 13 21.798" /> <path d="M21.798 11A10 5 0 1 0 19 15.57" /></svg><span>3D car <span class="lbl-long">explorer</span></span></a>
+    <a class="back" data-page="home#work"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg><span>Back <span class="lbl-long">to portfolio</span></span></a>
+    <a class="back" data-page="car"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /> <path d="M16.472 7.528A5 10 0 1 0 13 21.798" /> <path d="M21.798 11A10 5 0 1 0 19 15.57" /></svg><span>3D car <span class="lbl-long">explorer</span></span></a>
   </div>
-  <a class="brand" href="index.html" aria-label="Notes from my labs, home"><span class="mark" aria-hidden="true">AI</span><span>notes from my labs</span></a>
+  <a class="brand" data-page="home" data-home-label><span class="mark" aria-hidden="true">AI</span><span data-site-name></span></a>
 </nav>
 
 <header class="top">
@@ -312,7 +317,7 @@ aside h2 .icon{color:var(--sand)}
 
 <footer class="foot">
   <p>Redrawn from my UML component models: the vehicle overview, the CAN signal replay adapter and the gateway. Dotted links marked “implied” aren’t in the original models; they show the likely path between a port and its inner part.</p>
-  <a href="ee-explorer.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /> <path d="M16.472 7.528A5 10 0 1 0 13 21.798" /> <path d="M21.798 11A10 5 0 1 0 19 15.57" /></svg>Open the 3D car</a>
+  <a data-page="car"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /> <path d="M16.472 7.528A5 10 0 1 0 13 21.798" /> <path d="M21.798 11A10 5 0 1 0 19 15.57" /></svg>Open the 3D car</a>
 </footer>
 
 <script src="labs-progress.js"></script>
@@ -610,7 +615,7 @@ function nodeTip(n){
   if(n.attrs)h+=`<div class="code">${n.attrs.map(esc).join('<br>')}<br>${n.ops.map(esc).join('<br>')}</div>`;
   if(inc.length)h+=`<h4>Receives</h4><ul>${inc.map(l=>row(l,l.from,'from')).join('')}</ul>`;
   if(out.length)h+=`<h4>Sends</h4><ul>${out.map(l=>row(l,l.to,'to')).join('')}</ul>`;
-  if(n.drill||n.car)h+=`<div class="actions">${n.drill?`<button class="act" type="button" data-drill="${n.id}">${ic('layers')}Open internal diagram</button>`:''}${n.car?`<a class="act ghost" href="ee-explorer.html#focus=${n.car}">${ic('rotate-3d')}See it on the 3D car</a>`:''}</div>`;
+  if(n.drill||n.car)h+=`<div class="actions">${n.drill?`<button class="act" type="button" data-drill="${n.id}">${ic('layers')}Open internal diagram</button>`:''}${n.car?`<a class="act ghost" href="${Site.page('car')}#focus=${n.car}">${ic('rotate-3d')}See it on the 3D car</a>`:''}</div>`;
   h+=`<p class="hint">${n.drill?'Double-click to open its internal diagram. ':''}${tip.classList.contains('pinned')?'':'Click to pin this card.'}</p>`;
   return h;
 }
@@ -716,7 +721,7 @@ banner.addEventListener('click',e=>{if(e.target.closest('[data-q]'))return endMi
 
 /* ================= navigation ================= */
 function renderCrumbs(){const chain=[];let k=cur;while(k){chain.unshift(k);k=DIAGRAMS[k].parent}
-  let h='';if(fromCar)h+=`<a href="ee-explorer.html#focus=${esc(fromCar)}">${ic('rotate-3d')}3D car</a><span class="sep">${ic('chevron-right')}</span>`;
+  let h='';if(fromCar)h+=`<a href="${Site.page('car')}#focus=${esc(fromCar)}">${ic('rotate-3d')}3D car</a><span class="sep">${ic('chevron-right')}</span>`;
   h+=chain.map((c,i)=>i===chain.length-1?`<span class="cur" aria-current="page">${esc(DIAGRAMS[c].title)}</span>`:`<a href="#${c}${fromCar?'&from='+fromCar:''}">${esc(DIAGRAMS[c].title)}</a><span class="sep">${ic('chevron-right')}</span>`).join('');
   $('#crumbs').innerHTML=h}
 function go(d,focus){location.hash=d+(focus?':'+focus:'')+(fromCar?'&from='+fromCar:'')}
@@ -727,7 +732,7 @@ function load(id,focus){
   $('#q').value='';render();renderCrumbs();renderTabs();renderList();renderMissions();renderProgress();
   box=diagBox();setVB(homeView());svg.classList.remove('fading');
   $('#svgTitle').textContent=`${D.title} component diagram`;
-  document.title=`${D.title} · Vehicle component diagrams · Notes from my labs`;
+  document.title=`${D.title} · ${SITE_CONFIG.pages.diagrams.title} · ${SITE_CONFIG.siteName}`;
   if(focus&&NB[focus]){const n=NB[focus],b=bounds(n),r=rect(),sc=1.05,w=r.width/sc,h=r.height/sc;
     animVB({x:b.x+b.w/2-w*0.42,y:b.y+b.h/2-h/2,w,h},reduce?0:500,()=>pinNode(n))}
 }
